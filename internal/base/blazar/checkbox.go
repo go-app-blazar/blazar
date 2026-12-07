@@ -106,10 +106,10 @@ func (c *blazarCheckbox) Render() app.UI {
 				}
 			}
 		})
-		icon = icon.On("keyup", func(ctx app.Context, e app.Event) {
+		icon = icon.OnKeyUp(func(ctx app.Context, e htmlevent.KeyboardEvent) {
 			ctx.PreventUpdate()
 
-			if e.Get("key").String() == "Enter" {
+			if e.Key == "Enter" {
 				if c.bindValue != nil {
 					*c.bindValue = !*c.bindValue
 					if debugCheckbox {
