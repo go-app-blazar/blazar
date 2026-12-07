@@ -95,7 +95,7 @@ func (c *SnackbarPage) Render() app.UI {
 					app.Div().Body(
 						blazar.Button().
 							Label("Show Snackbar").
-							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+							OnClick(func(ctx app.Context, e app.Event) {
 								message := blazar.SnackbarMessage().
 									Text(c.message).
 									Duration(time.Duration(c.durationInSeconds) * time.Second).
@@ -114,7 +114,7 @@ func (c *SnackbarPage) Render() app.UI {
 							}),
 						blazar.Button().
 							Label("Show Good Snackbar").
-							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+							OnClick(func(ctx app.Context, e app.Event) {
 								message := blazar.SnackbarMessage().
 									Text(c.message).
 									Duration(time.Duration(c.durationInSeconds) * time.Second).
@@ -135,7 +135,7 @@ func (c *SnackbarPage) Render() app.UI {
 							}),
 						blazar.Button().
 							Label("Show Bad Snackbar").
-							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+							OnClick(func(ctx app.Context, e app.Event) {
 								message := blazar.SnackbarMessage().
 									Text(c.message).
 									Duration(time.Duration(c.durationInSeconds) * time.Second).
@@ -165,7 +165,7 @@ func (c *SnackbarPage) Render() app.UI {
 			}),
 			blazar.Button().
 				Label("Show Snackbar").
-				OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+				OnClick(func(ctx app.Context, e app.Event) {
 					message := blazar.SnackbarMessage().
 						Text(c.message).
 						Duration(time.Duration(c.durationInSeconds) * time.Second).

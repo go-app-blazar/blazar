@@ -6,7 +6,6 @@ package blazar
 import (
 	"log/slog"
 
-	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -219,7 +218,7 @@ func (c *blazarForm) Render() app.UI {
 									return "Cancel"
 								}()).
 								Icon(action.Icon).
-								OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+								OnClick(func(ctx app.Context, e app.Event) {
 									c.performCancel(ctx)
 								})
 							if action.Color == "" {
@@ -253,7 +252,7 @@ func (c *blazarForm) Render() app.UI {
 								Icon(action.Icon).
 								To(action.To).
 								Target(action.Target).
-								OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+								OnClick(func(ctx app.Context, e app.Event) {
 									c.performAction(ctx, action)
 								})
 							if action.Color == "" {
@@ -287,7 +286,7 @@ func (c *blazarForm) Render() app.UI {
 									return "Submit"
 								}()).
 								Icon(action.Icon).
-								OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+								OnClick(func(ctx app.Context, e app.Event) {
 									c.performSubmit(ctx)
 								})
 							if action.Color == "" {

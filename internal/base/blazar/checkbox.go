@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -94,7 +93,7 @@ func (c *blazarCheckbox) Render() app.UI {
 		Class("blazar-checkbox__icon").
 		Icon(iconName)
 	if !c.IDisabled {
-		icon = icon.OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+		icon = icon.OnClick(func(ctx app.Context, e app.Event) {
 			if c.bindValue != nil {
 				*c.bindValue = !*c.bindValue
 				if debugCheckbox {

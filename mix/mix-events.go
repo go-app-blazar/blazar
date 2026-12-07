@@ -3,13 +3,15 @@ package mix
 import (
 	"log/slog"
 	"reflect"
+	"slices"
+	"sort"
 
-	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
 type MixEvents struct {
-	events []eventHandlerEvent
+	EventMap        eventHandlerMap
+	EventFirstsMaps eventHandlerMap
 }
 
 type eventHandlerEvent struct {
@@ -18,68 +20,50 @@ type eventHandlerEvent struct {
 	options      []app.EventOption
 }
 
-func (c *MixEvents) MixOn(name string, eventHandler app.EventHandler, options ...app.EventOption) {
-	c.events = append(c.events, eventHandlerEvent{
+type eventHandlerMap map[string]eventHandlerEvent
+
+func (m eventHandlerMap) set(name string, eventHandler app.EventHandler, options ...app.EventOption) {
+	m[name] = eventHandlerEvent{
 		name:         name,
 		eventHandler: eventHandler,
 		options:      options,
-	})
+	}
 }
 
-func (c *MixEvents) MixOnClick(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn("click", func(ctx app.Context, e app.Event) {
-		var mouseEvent htmlevent.MouseEvent
-		htmlevent.MustParse(e, &mouseEvent)
-		function(ctx, mouseEvent)
-	})
+func (c *MixEvents) MixOn(name string, eventHandler app.EventHandler, options ...app.EventOption) {
+	if c.EventMap == nil {
+		c.EventMap = eventHandlerMap{}
+	}
+
+	c.EventMap.set(name, eventHandler, options...)
 }
 
-func (c *MixEvents) MixOnDoubleClick(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn("dblclick", func(ctx app.Context, e app.Event) {
-		var mouseEvent htmlevent.MouseEvent
-		htmlevent.MustParse(e, &mouseEvent)
-		function(ctx, mouseEvent)
-	})
+func (c *MixEvents) MixOnClick(function func(ctx app.Context, e app.Event)) {
+	c.MixOn("click", function)
 }
 
-func (c *MixEvents) MixOnMouseUp(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn("mouseup", func(ctx app.Context, e app.Event) {
-		var mouseEvent htmlevent.MouseEvent
-		htmlevent.MustParse(e, &mouseEvent)
-		function(ctx, mouseEvent)
-	})
+func (c *MixEvents) MixOnDoubleClick(function func(ctx app.Context, e app.Event)) {
+	c.MixOn("dblclick", function)
 }
 
-func (c *MixEvents) MixOnMouseDown(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn("mousedown", func(ctx app.Context, e app.Event) {
-		var mouseEvent htmlevent.MouseEvent
-		htmlevent.MustParse(e, &mouseEvent)
-		function(ctx, mouseEvent)
-	})
+func (c *MixEvents) MixOnMouseUp(function func(ctx app.Context, e app.Event)) {
+	c.MixOn("mouseup", function)
 }
 
-func (c *MixEvents) MixOnKeyDown(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
-	c.MixOn("keydown", func(ctx app.Context, e app.Event) {
-		var keyboardEvent htmlevent.KeyboardEvent
-		htmlevent.MustParse(e, &keyboardEvent)
-		function(ctx, keyboardEvent)
-	})
+func (c *MixEvents) MixOnMouseDown(function func(ctx app.Context, e app.Event)) {
+	c.MixOn("mousedown", function)
 }
 
-func (c *MixEvents) MixOnKeyPress(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
-	c.MixOn("keypress", func(ctx app.Context, e app.Event) {
-		var keyboardEvent htmlevent.KeyboardEvent
-		htmlevent.MustParse(e, &keyboardEvent)
-		function(ctx, keyboardEvent)
-	})
+func (c *MixEvents) MixOnKeyDown(function func(ctx app.Context, e app.Event)) {
+	c.MixOn("keydown", function)
 }
 
-func (c *MixEvents) MixOnKeyUp(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
-	c.MixOn("keyup", func(ctx app.Context, e app.Event) {
-		var keyboardEvent htmlevent.KeyboardEvent
-		htmlevent.MustParse(e, &keyboardEvent)
-		function(ctx, keyboardEvent)
-	})
+func (c *MixEvents) MixOnKeyPress(function func(ctx app.Context, e app.Event)) {
+	c.MixOn("keypress", function)
+}
+
+func (c *MixEvents) MixOnKeyUp(function func(ctx app.Context, e app.Event)) {
+	c.MixOn("keyup", function)
 }
 
 func WithOn(name string, eventHandler app.EventHandler) eventHandlerEvent {
@@ -90,14 +74,50 @@ func WithOn(name string, eventHandler app.EventHandler) eventHandlerEvent {
 	}
 }
 
+func (c *MixEvents) GetHandlerForEvent(name string) (func(ctx app.Context, e app.Event), []app.EventOption) {
+	function := func(ctx app.Context, e app.Event) {
+		c.HandleSpecificEvent(ctx, name, e)
+	}
+
+	options := []app.EventOption{}
+	if event, exists := c.EventMap[name]; exists {
+		options = event.options
+	}
+	if event, exists := c.EventFirstsMaps[name]; exists {
+		options = append(options, event.options...)
+	}
+
+	return function, options
+}
+
+func (c *MixEvents) HandleSpecificEvent(ctx app.Context, name string, e app.Event) {
+	if firstEvent, exists := c.EventFirstsMaps[name]; exists {
+		firstEvent.eventHandler(ctx, e)
+	}
+
+	if event, exists := c.EventMap[name]; exists {
+		event.eventHandler(ctx, e)
+	}
+}
+
 func (c *MixEvents) Wrap(element app.UI, firstEvents ...eventHandlerEvent) app.UI {
-	firstEventsByName := map[string]eventHandlerEvent{}
+	c.EventFirstsMaps = map[string]eventHandlerEvent{}
 	for _, event := range firstEvents {
-		if _, exists := firstEventsByName[event.name]; exists {
+		if _, exists := c.EventFirstsMaps[event.name]; exists {
 			slog.Warn("WithOn: Event already registered", "name", event.name)
 		}
-		firstEventsByName[event.name] = event
+		c.EventFirstsMaps[event.name] = event
 	}
+
+	eventNames := []string{}
+	for name := range c.EventMap {
+		eventNames = append(eventNames, name)
+	}
+	for name := range c.EventFirstsMaps {
+		eventNames = append(eventNames, name)
+	}
+	sort.Strings(eventNames)
+	eventNames = slices.Compact(eventNames)
 
 	func() {
 		//slog.Debug("Wrap", "element", element)
@@ -124,62 +144,31 @@ func (c *MixEvents) Wrap(element app.UI, firstEvents ...eventHandlerEvent) app.U
 		if methodType.NumIn() != 3 {
 			return
 		}
-		in1 := methodType.In(0)
-		if in1.Kind() != reflect.String {
+		if methodType.In(0) != reflect.TypeFor[string]() {
 			return
 		}
-		in2 := methodType.In(1)
-		var eventHandler app.EventHandler
-		if in2 != reflect.TypeOf(eventHandler) {
+		if methodType.In(1) != reflect.TypeFor[app.EventHandler]() {
 			return
 		}
-		in3 := methodType.In(2)
-		var options []app.EventOption
-		if in3 != reflect.TypeOf(options) {
+		if methodType.In(2) != reflect.TypeFor[[]app.EventOption]() {
 			return
 		}
 
 		eventHandledMap := map[string]bool{}
-		for _, event := range c.events {
+		for _, eventName := range eventNames {
+			actualEventHandler, options := c.GetHandlerForEvent(eventName)
 			//slog.Debug("REGISTERING EVENT", "name", event.name)
 
-			actualEventHandler := event.eventHandler
-			if firstEvent, exists := firstEventsByName[event.name]; exists {
-				actualEventHandler = func(ctx app.Context, e app.Event) {
-					firstEvent.eventHandler(ctx, e)
-					event.eventHandler(ctx, e)
-				}
-			}
-
-			reflectOptions := []reflect.Value{
-				reflect.ValueOf(event.name),
+			reflectArguments := []reflect.Value{
+				reflect.ValueOf(eventName),
 				reflect.ValueOf(actualEventHandler), // Use our custom one.
 			}
-			for _, option := range event.options {
-				reflectOptions = append(reflectOptions, reflect.ValueOf(option))
+			for _, option := range options {
+				reflectArguments = append(reflectArguments, reflect.ValueOf(option))
 			}
-			methodValue.Call(reflectOptions)
+			methodValue.Call(reflectArguments)
 
-			eventHandledMap[event.name] = true
-		}
-
-		for _, event := range firstEvents {
-			if eventHandledMap[event.name] {
-				continue
-			}
-
-			actualEventHandler := event.eventHandler
-
-			reflectOptions := []reflect.Value{
-				reflect.ValueOf(event.name),
-				reflect.ValueOf(actualEventHandler), // Use our custom one.
-			}
-			for _, option := range event.options {
-				reflectOptions = append(reflectOptions, reflect.ValueOf(option))
-			}
-			methodValue.Call(reflectOptions)
-
-			eventHandledMap[event.name] = true
+			eventHandledMap[eventName] = true
 		}
 	}()
 	return element

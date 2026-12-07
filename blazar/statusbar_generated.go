@@ -4,7 +4,6 @@
 package blazar
 
 import (
-	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -105,7 +104,7 @@ func (c *blazarStatusBar) Render() app.UI {
 					button = button.To(action.To)
 				}
 				if action.Function != nil {
-					button = button.OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+					button = button.OnClick(func(ctx app.Context, e app.Event) {
 						action.Function(ctx)
 					})
 				}

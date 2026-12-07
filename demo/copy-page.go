@@ -6,7 +6,6 @@ import (
 	"log/slog"
 
 	"github.com/go-app-blazar/blazar/blazar"
-	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
@@ -26,7 +25,7 @@ func (c *CopyPage) OnNav(ctx app.Context) {
 	slog.DebugContext(ctx.Context, "CopyPage: OnNav")
 }
 
-func (c *CopyPage) onClick(ctx app.Context, event htmlevent.MouseEvent) {
+func (c *CopyPage) onClick(ctx app.Context, event app.Event) {
 	slog.InfoContext(ctx.Context, fmt.Sprintf("CopyPage: onClick: event: %+v", event))
 }
 
