@@ -26,10 +26,10 @@ func (c *CardPage) OnNav(ctx app.Context) {
 
 func (c *CardPage) Render() app.UI {
 	action1Function := func(ctx app.Context) {
-		app.Window().Call("alert", "Action 1 called")
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Action 1 called"))
 	}
 	action2Function := func(ctx app.Context) {
-		app.Window().Call("alert", "Action 2 called")
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Action 2 called"))
 	}
 	sleepFunction := func(ctx app.Context) {
 		time.Sleep(5 * time.Second)
@@ -37,6 +37,8 @@ func (c *CardPage) Render() app.UI {
 
 	return blazar.Page().
 		Body(
+			blazar.Snackbar().
+				Observe("snackbar-message"),
 			blazar.Card(),
 			blazar.Card().
 				Body(app.Text("Card body text")),

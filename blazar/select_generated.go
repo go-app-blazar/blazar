@@ -7,6 +7,7 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -18,6 +19,7 @@ func Select() BlazarSelect {
 type blazarSelect struct {
 	app.Compo
 	mix.MixEvents
+	mix.MixEventsChange
 	mix.MixHTML
 
 	IName             string
@@ -104,7 +106,7 @@ func (c *blazarSelect) Render() app.UI {
 								Selected(c.ISelectedValue == allowedValue.Value)
 						}),
 					),
-				mix.WithOn("change", func(ctx app.Context, e app.Event) {
+				mix.WithOn(htmlevent.EventChange, func(ctx app.Context, e app.Event) {
 					c.ValueTo(&c.ISelectedValue)(ctx, e)
 					if c.BindSelectedValue != nil {
 						*c.BindSelectedValue = c.ISelectedValue

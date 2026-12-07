@@ -95,7 +95,7 @@ func (c *IconPage) Render() app.UI {
 								},
 							).
 							Bind(&c.pack).
-							On("change", func(ctx app.Context, e app.Event) {
+							OnChange(func(ctx app.Context, e htmlevent.Event) {
 								switch c.pack {
 								case "lucide":
 									c.icons = lucide.Icon()
@@ -117,7 +117,7 @@ func (c *IconPage) Render() app.UI {
 						blazar.Input[string]().
 							Label("Filter").
 							Bind(&c.filterPlaceholder).
-							On("change", func(ctx app.Context, e app.Event) {
+							OnChange(func(ctx app.Context, e htmlevent.Event) {
 								c.filter = c.filterPlaceholder
 							}).
 							OnKeyUp(func(ctx app.Context, e htmlevent.KeyboardEvent) {

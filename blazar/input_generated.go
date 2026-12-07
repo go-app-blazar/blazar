@@ -27,6 +27,7 @@ func Input[T any]() *blazarInput[T] {
 type blazarInput[T any] struct {
 	app.Compo
 	mix.MixEvents
+	mix.MixEventsChange
 	mix.MixHTML
 
 	IAutoFocus   bool
@@ -245,7 +246,8 @@ func (c *blazarInput[T]) Render() app.UI {
 					Max(maxValue).
 					Step(stepValue).
 					Placeholder(c.IPlaceholder),
-				mix.WithOn("change", func(ctx app.Context, e app.Event) {
+				mix.WithOn(htmlevent.EventChange, func(ctx app.Context, e app.Event) {
+					event := htmlevent.MustParseAs[htmlevent.Event](e)
 					/*
 						if debugInput {
 							slog.DebugContext(ctx.Context, "blazarInput: Change", "value", value)
@@ -255,20 +257,21 @@ func (c *blazarInput[T]) Render() app.UI {
 
 					if c.BindValue != nil {
 						if kind == reflect.Bool {
-							boolValue := reflect.ValueOf(e.Get("target").Get("checked").Bool())
+							boolValue := reflect.ValueOf(event.Target.Get("checked").Bool())
 							*c.BindValue = boolValue.Convert(reflect.TypeOf(c.IValue)).Interface().(T)
 						} else {
 							c.ValueTo(c.BindValue)(ctx, e)
 						}
 					}
 				}),
-				mix.WithOn("keypress", func(ctx app.Context, e app.Event) {
+				mix.WithOn(htmlevent.EventKeyPress, func(ctx app.Context, e app.Event) {
+					event := htmlevent.MustParseAs[htmlevent.KeyboardEvent](e)
 					ctx.PreventUpdate()
 
-					if e.Get("key").String() == "Enter" {
+					if event.Key == "Enter" {
 						if c.BindValue != nil {
 							if kind == reflect.Bool {
-								boolValue := reflect.ValueOf(e.Get("target").Get("checked").Bool())
+								boolValue := reflect.ValueOf(event.Target.Get("checked").Bool())
 								*c.BindValue = boolValue.Convert(reflect.TypeOf(c.IValue)).Interface().(T)
 							} else {
 								c.ValueTo(c.BindValue)(ctx, e)

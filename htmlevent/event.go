@@ -3,14 +3,15 @@ package htmlevent
 import "github.com/maxence-charriere/go-app/v11/pkg/app"
 
 const (
+	EventChange      = "change"
 	EventClick       = "click"
 	EventDoubleClick = "dblclick"
+	EventInput       = "input"
+	EventKeyDown     = "keydown"
+	EventKeyPress    = "keypress"
+	EventKeyUp       = "keyup"
 	EventMouseDown   = "mousedown"
 	EventMouseUp     = "mouseup"
-	EventInput       = "input"
-	EventKeydown     = "keydown"
-	EventKeypress    = "keypress"
-	EventKeyup       = "keyup"
 	EventToggle      = "toggle"
 )
 

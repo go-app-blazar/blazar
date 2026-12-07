@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"slices"
 
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -106,7 +107,7 @@ func (c *blazarMultiselect) Render() app.UI {
 								Selected(slices.Contains(c.ISelectedValues, allowedValue.Value))
 						}),
 					),
-				mix.WithOn("change", func(ctx app.Context, e app.Event) {
+				mix.WithOn(htmlevent.EventChange, func(ctx app.Context, e app.Event) {
 					SelectedValuesTo(&c.ISelectedValues)(ctx, e)
 					if c.BindSelectedValues != nil {
 						*c.BindSelectedValues = make([]string, len(c.ISelectedValues))
