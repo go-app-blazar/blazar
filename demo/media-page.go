@@ -5,6 +5,7 @@ import (
 	"log/slog"
 
 	"github.com/go-app-blazar/blazar/blazar"
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/matchmedia"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -50,7 +51,7 @@ func (c *MediaPage) Render() app.UI {
 					blazar.Input[string]().
 						Label("string").
 						Bind(&c.mediaQuery1).
-						On("change", func(ctx app.Context, e app.Event) {
+						OnChange(func(ctx app.Context, e htmlevent.Event) {
 							slog.DebugContext(ctx.Context, "MediaPage: OnChange", "mediaQuery1", c.mediaQuery1)
 							c.matchMedia.SetQuery(c.mediaQuery1)
 						}),

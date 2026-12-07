@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"time"
 
 	"github.com/go-app-blazar/blazar/blazar"
 	"github.com/go-app-blazar/tabler-font"
@@ -143,11 +144,11 @@ func (c *TablePage) OnNav(ctx app.Context) {
 
 func (c *TablePage) Render() app.UI {
 	clickFunction := func(ctx app.Context, row characterRow) {
-		app.Window().Call("alert", "Clicked on "+row.Name)
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Clicked on "+row.Name))
 	}
 
 	removeFunction := func(ctx app.Context, row characterRow) {
-		app.Window().Call("alert", "Removing "+row.Name)
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Removing "+row.Name))
 		c.rows = slices.DeleteFunc(c.rows, func(r characterRow) bool {
 			return r.Name == row.Name
 		})
@@ -177,7 +178,7 @@ func (c *TablePage) Render() app.UI {
 	}
 
 	removeCharactersFunction := func(ctx app.Context, rows []characterRow) {
-		app.Window().Call("alert", fmt.Sprintf("Removing %d characters", len(rows)))
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text(fmt.Sprintf("Removing %d characters", len(rows))))
 		for _, row := range rows {
 			c.rows = slices.DeleteFunc(c.rows, func(r characterRow) bool {
 				return r.Name == row.Name
@@ -188,6 +189,8 @@ func (c *TablePage) Render() app.UI {
 
 	return blazar.Page().
 		Body(
+			blazar.Snackbar().
+				Observe("snackbar-message"),
 			app.FieldSet().
 				Body(
 					app.Legend().Text("Simple"),

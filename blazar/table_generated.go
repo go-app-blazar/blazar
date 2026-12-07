@@ -726,8 +726,8 @@ func (c *blazarTable[T]) Render() app.UI {
 												Input[bool]().
 													Name("blazar-table-checkbox").
 													Outline(false).
-													On("change", func(ctx app.Context, e app.Event) {
-														e.Get("target").Set("indeterminate", true)
+													OnChange(func(ctx app.Context, e htmlevent.Event) {
+														e.Target.Set("indeterminate", true)
 
 														if len(c.selectedRows) == 0 || (len(c.selectedRows) > 0 && len(c.selectedRows) < len(c.IRows)) {
 															c.selectedRowIDs = make([]string, len(c.rowIDs))
@@ -786,19 +786,19 @@ func (c *blazarTable[T]) Render() app.UI {
 														Outline(false).
 														DataSet("rowid", rowID).
 														Value(slices.Contains(c.selectedRowIDs, rowID)).
-														On("change", func(ctx app.Context, e app.Event) {
+														OnChange(func(ctx app.Context, e htmlevent.Event) {
 															if debugTable {
-																slog.DebugContext(ctx.Context, "blazarTable: row: change", "e", e, "rowIndex", rowIndex, "e.target.dataset.rowid", e.Get("target").Get("dataset").Get("rowid").String())
+																slog.DebugContext(ctx.Context, "blazarTable: row: change", "e", e, "rowIndex", rowIndex, "e.Target.dataset.rowid", e.Target.Get("dataset").Get("rowid").String())
 															}
 
 															// For whatever reason, the actual `rowID` is incorrect in this handler function.
 															// Because of that, we need to extract it from the checkbox itself.
-															rowID := e.Get("target").Get("dataset").Get("rowid").String()
+															rowID := e.Target.Get("dataset").Get("rowid").String()
 															if rowID == "" {
 																return
 															}
 
-															checked := e.Get("target").Get("checked").Bool()
+															checked := e.Target.Get("checked").Bool()
 
 															c.selectRowID(rowID, checked)
 
@@ -907,8 +907,8 @@ func (c *blazarTable[T]) Render() app.UI {
 										}
 										return selectOptions
 									}()...).
-									On("change", func(ctx app.Context, e app.Event) {
-										v := e.Get("target").Get("value").String()
+									OnChange(func(ctx app.Context, e htmlevent.Event) {
+										v := e.Target.Get("value").String()
 										index, err := strconv.ParseUint(v, 10, 64)
 										if err != nil {
 											return
@@ -948,8 +948,8 @@ func (c *blazarTable[T]) Render() app.UI {
 								}
 								return selectOptions
 							}()...).
-							On("change", func(ctx app.Context, e app.Event) {
-								v := e.Get("target").Get("value").String()
+							OnChange(func(ctx app.Context, e htmlevent.Event) {
+								v := e.Target.Get("value").String()
 								pageSize, err := strconv.ParseUint(v, 10, 64)
 								if err != nil {
 									return

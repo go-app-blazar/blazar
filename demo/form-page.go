@@ -30,17 +30,17 @@ func (c *FormPage) OnNav(ctx app.Context) {
 
 func (c *FormPage) Render() app.UI {
 	cancelFunction := func(ctx app.Context) {
-		app.Window().Call("alert", "Cancel called")
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Cancel called"))
 	}
 	submitFunction := func(ctx app.Context) {
-		app.Window().Call("alert", "Submit called")
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Submit called"))
 	}
 
 	action1Function := func(ctx app.Context) {
-		app.Window().Call("alert", "Action 1 called")
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Action 1 called"))
 	}
 	action2Function := func(ctx app.Context) {
-		app.Window().Call("alert", "Action 2 called")
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Action 2 called"))
 	}
 	sleepFunction := func(ctx app.Context) {
 		time.Sleep(5 * time.Second)
@@ -48,6 +48,8 @@ func (c *FormPage) Render() app.UI {
 
 	return blazar.Page().
 		Body(
+			blazar.Snackbar().
+				Observe("snackbar-message"),
 			app.FieldSet().
 				Body(
 					app.Legend().Text("Default"),

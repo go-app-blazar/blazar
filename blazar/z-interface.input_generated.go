@@ -44,6 +44,11 @@ type BlazarInput[T any] interface {
 	// This is for compatibility with go-app HTML components.
 	On(name string, eventHandler app.EventHandler, options ...app.EventOption) BlazarInput[T]
 
+	// OnChange invokes the specified handler when the element changes.
+	//
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnChange(function func(ctx app.Context, e htmlevent.Event)) BlazarInput[T]
+
 	// OnClick invokes the specified handler when the element is clicked.
 	//
 	// This uses the `htmlevent` package to simplify the event handling.

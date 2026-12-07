@@ -3,6 +3,7 @@ package demo
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/go-app-blazar/blazar/blazar"
 	"github.com/go-app-blazar/blazar/htmlevent"
@@ -27,11 +28,13 @@ func (c *ButtonPage) OnNav(ctx app.Context) {
 func (c *ButtonPage) Render() app.UI {
 	clickFunction := func(ctx app.Context, e htmlevent.MouseEvent) {
 		slog.DebugContext(ctx.Context, "ButtonPage: Click", "event", e)
-		app.Window().Call("alert", "Button clicked")
+		blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
 	}
 
 	return blazar.Page().
 		Body(
+			blazar.Snackbar().
+				Observe("snackbar-message"),
 			app.FieldSet().
 				Body(
 					app.Legend().Text("Navigation"),

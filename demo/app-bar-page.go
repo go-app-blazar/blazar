@@ -3,6 +3,7 @@ package demo
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/go-app-blazar/blazar/blazar"
 	"github.com/go-app-blazar/tabler-font"
@@ -26,6 +27,8 @@ func (c *AppBarPage) OnNav(ctx app.Context) {
 func (c *AppBarPage) Render() app.UI {
 	return blazar.Page().
 		Body(
+			blazar.Snackbar().
+				Observe("snackbar-message"),
 			blazar.AppBar(),
 			blazar.AppBar().
 				NoIcon(true).
@@ -33,13 +36,13 @@ func (c *AppBarPage) Render() app.UI {
 			blazar.AppBar().
 				Icon(tabler.IconFilledMenu2).
 				IconFunction(func(ctx app.Context) {
-					app.Window().Call("alert", "Icon clicked")
+					blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
 				}).
 				HeadlineText("App Bar with default icon"),
 			blazar.AppBar().
 				Icon(tabler.IconFilledMenu2).
 				IconFunction(func(ctx app.Context) {
-					app.Window().Call("alert", "Icon clicked")
+					blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
 				}).
 				HeadlineText("App Bar with default icon and trailer").
 				TrailerBody(
@@ -48,7 +51,7 @@ func (c *AppBarPage) Render() app.UI {
 			blazar.AppBar().
 				Icon(tabler.IconFilledMenu2).
 				IconFunction(func(ctx app.Context) {
-					app.Window().Call("alert", "Icon clicked")
+					blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
 				}).
 				HeadlineText("App Bar with default icon, subtitle, and trailer").
 				SubtitleText("Subtitle text").

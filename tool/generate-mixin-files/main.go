@@ -50,6 +50,11 @@ func main() {
 		slog.Error("Failed to parse template", "err", err)
 		os.Exit(1)
 	}
+	mixEventsChangeTemplate, err := template.ParseFS(mix.FS, "mix-events-change.gotmpl")
+	if err != nil {
+		slog.Error("Failed to parse template", "err", err)
+		os.Exit(1)
+	}
 
 	files, err := filepath.Glob("*.go")
 	if err != nil {
@@ -94,6 +99,7 @@ func main() {
 
 			isMixHTML := false
 			isMixEvents := false
+			isMixEventsChange := false
 
 			// Iterate over the fields of the struct.
 			for _, field := range structType.Fields.List {
@@ -103,6 +109,9 @@ func main() {
 				}
 				if fieldExprToString(field.Type) == "mix.MixEvents" {
 					isMixEvents = true
+				}
+				if fieldExprToString(field.Type) == "mix.MixEventsChange" {
+					isMixEventsChange = true
 				}
 			}
 
@@ -153,6 +162,25 @@ func main() {
 				defer newFile.Close()
 
 				err = mixEventsTemplate.Execute(newFile, data)
+				if err != nil {
+					slog.Error("Failed to execute template.", "err", err)
+					os.Exit(1)
+				}
+			}
+			if isMixEventsChange {
+				slog.Info("MixEventsChange found.", "struct", typeName)
+
+				newFilename := "z-mix-events-change." + strings.TrimSuffix(filename, ".go") + "_generated.go"
+				slog.Info("New filename.", "newFilename", newFilename)
+
+				newFile, err := os.Create(newFilename)
+				if err != nil {
+					slog.Error("Failed to create new file.", "err", err)
+					os.Exit(1)
+				}
+				defer newFile.Close()
+
+				err = mixEventsChangeTemplate.Execute(newFile, data)
 				if err != nil {
 					slog.Error("Failed to execute template.", "err", err)
 					os.Exit(1)
