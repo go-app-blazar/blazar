@@ -97,5 +97,11 @@ func (c *CopyPage) Render() app.UI {
 						Value(c.output).
 						Disabled(true),
 				),
+			app.FieldSet().
+				Body(
+					app.Legend().Text("Test"),
+					blazar.Input[string]().
+						Label("Test area"),
+				),
 		)
 }
