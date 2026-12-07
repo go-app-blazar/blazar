@@ -4,6 +4,8 @@
 package blazar
 
 import (
+	"github.com/go-app-blazar/blazar/htmlevent"
+
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
@@ -44,38 +46,38 @@ type BlazarSelect interface {
 
 	// OnClick invokes the specified handler when the element is clicked.
 	//
-	// This is for compatibility with go-app HTML components.
-	OnClick(function func(ctx app.Context, e app.Event)) BlazarSelect
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnClick(function func(ctx app.Context, e htmlevent.MouseEvent)) BlazarSelect
 
 	// OnDoubleClick invokes the specified handler when the element is double-clicked.
 	//
-	// This is for compatibility with go-app HTML components.
-	OnDoubleClick(function func(ctx app.Context, e app.Event)) BlazarSelect
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnDoubleClick(function func(ctx app.Context, e htmlevent.MouseEvent)) BlazarSelect
 
 	// OnKeyDown invokes the specified handler when a key is pressed.
 	//
-	// This is for compatibility with go-app HTML components.
-	OnKeyDown(function func(ctx app.Context, e app.Event)) BlazarSelect
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnKeyDown(function func(ctx app.Context, e htmlevent.KeyboardEvent)) BlazarSelect
 
 	// OnKeyPress invokes the specified handler when a key is pressed.
 	//
-	// This is for compatibility with go-app HTML components.
-	OnKeyPress(function func(ctx app.Context, e app.Event)) BlazarSelect
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnKeyPress(function func(ctx app.Context, e htmlevent.KeyboardEvent)) BlazarSelect
 
 	// OnKeyUp invokes the specified handler when a key is released.
 	//
-	// This is for compatibility with go-app HTML components.
-	OnKeyUp(function func(ctx app.Context, e app.Event)) BlazarSelect
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnKeyUp(function func(ctx app.Context, e htmlevent.KeyboardEvent)) BlazarSelect
 
 	// OnMouseDown invokes the specified handler when the mouse button is pressed.
 	//
-	// This is for compatibility with go-app HTML components.
-	OnMouseDown(function func(ctx app.Context, e app.Event)) BlazarSelect
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnMouseDown(function func(ctx app.Context, e htmlevent.MouseEvent)) BlazarSelect
 
 	// OnMouseUp invokes the specified handler when the mouse button is released.
 	//
-	// This is for compatibility with go-app HTML components.
-	OnMouseUp(function func(ctx app.Context, e app.Event)) BlazarSelect
+	// This uses the `htmlevent` package to simplify the event handling.
+	OnMouseUp(function func(ctx app.Context, e htmlevent.MouseEvent)) BlazarSelect
 
 	// Style assigns inline CSS styling to an element.
 	// This can be called multiple times to set multiple CSS styles.

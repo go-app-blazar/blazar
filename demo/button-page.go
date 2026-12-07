@@ -25,9 +25,8 @@ func (c *ButtonPage) OnNav(ctx app.Context) {
 }
 
 func (c *ButtonPage) Render() app.UI {
-	clickFunction := func(ctx app.Context, e app.Event) {
-		mouseEvent := htmlevent.MustParseAs[htmlevent.MouseEvent](e)
-		slog.DebugContext(ctx.Context, "ButtonPage: Click", "event", mouseEvent)
+	clickFunction := func(ctx app.Context, e htmlevent.MouseEvent) {
+		slog.DebugContext(ctx.Context, "ButtonPage: Click", "event", e)
 		app.Window().Call("alert", "Button clicked")
 	}
 

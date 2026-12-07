@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/go-app-blazar/blazar/deref"
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -285,7 +286,7 @@ func (c *blazarInput[T]) Render() app.UI {
 					Icon(tabler.IconFilledCircleX).
 					Flat(true).
 					Disabled(c.IDisabled).
-					OnClick(func(ctx app.Context, e app.Event) {
+					OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
 						if c.BindValue != nil {
 							*c.BindValue = reflect.Zero(reflect.TypeOf(*c.BindValue)).Interface().(T)
 						}

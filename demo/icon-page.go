@@ -120,9 +120,8 @@ func (c *IconPage) Render() app.UI {
 							On("change", func(ctx app.Context, e app.Event) {
 								c.filter = c.filterPlaceholder
 							}).
-							OnKeyUp(func(ctx app.Context, e app.Event) {
-								keyboardEvent := htmlevent.MustParseAs[htmlevent.KeyboardEvent](e)
-								c.filter = keyboardEvent.Target.Get("value").String()
+							OnKeyUp(func(ctx app.Context, e htmlevent.KeyboardEvent) {
+								c.filter = e.Target.Get("value").String()
 							}),
 					),
 				),

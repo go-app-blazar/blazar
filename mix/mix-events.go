@@ -6,6 +6,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
@@ -38,32 +39,32 @@ func (c *MixEvents) MixOn(name string, eventHandler app.EventHandler, options ..
 	c.EventMap.set(name, eventHandler, options...)
 }
 
-func (c *MixEvents) MixOnClick(function func(ctx app.Context, e app.Event)) {
-	c.MixOn("click", function)
+func (c *MixEvents) MixOnClick(function func(ctx app.Context, e htmlevent.MouseEvent)) {
+	c.MixOn("click", htmlevent.WrapMouseEvent(function))
 }
 
-func (c *MixEvents) MixOnDoubleClick(function func(ctx app.Context, e app.Event)) {
-	c.MixOn("dblclick", function)
+func (c *MixEvents) MixOnDoubleClick(function func(ctx app.Context, e htmlevent.MouseEvent)) {
+	c.MixOn("dblclick", htmlevent.WrapMouseEvent(function))
 }
 
-func (c *MixEvents) MixOnMouseUp(function func(ctx app.Context, e app.Event)) {
-	c.MixOn("mouseup", function)
+func (c *MixEvents) MixOnMouseUp(function func(ctx app.Context, e htmlevent.MouseEvent)) {
+	c.MixOn("mouseup", htmlevent.WrapMouseEvent(function))
 }
 
-func (c *MixEvents) MixOnMouseDown(function func(ctx app.Context, e app.Event)) {
-	c.MixOn("mousedown", function)
+func (c *MixEvents) MixOnMouseDown(function func(ctx app.Context, e htmlevent.MouseEvent)) {
+	c.MixOn("mousedown", htmlevent.WrapMouseEvent(function))
 }
 
-func (c *MixEvents) MixOnKeyDown(function func(ctx app.Context, e app.Event)) {
-	c.MixOn("keydown", function)
+func (c *MixEvents) MixOnKeyDown(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
+	c.MixOn("keydown", htmlevent.WrapKeyboardEvent(function))
 }
 
-func (c *MixEvents) MixOnKeyPress(function func(ctx app.Context, e app.Event)) {
-	c.MixOn("keypress", function)
+func (c *MixEvents) MixOnKeyPress(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
+	c.MixOn("keypress", htmlevent.WrapKeyboardEvent(function))
 }
 
-func (c *MixEvents) MixOnKeyUp(function func(ctx app.Context, e app.Event)) {
-	c.MixOn("keyup", function)
+func (c *MixEvents) MixOnKeyUp(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
+	c.MixOn("keyup", htmlevent.WrapKeyboardEvent(function))
 }
 
 func WithOn(name string, eventHandler app.EventHandler) eventHandlerEvent {
