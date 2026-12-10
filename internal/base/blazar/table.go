@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/go-app-blazar/blazar/htmlelement"
 	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
@@ -470,29 +471,29 @@ func (c *blazarTable[T]) Render() app.UI {
 
 					ctx.PreventUpdate()
 
-					thisElement := ctx.JSSrc()
+					thisElement := htmlelement.MustElement(ctx.JSSrc())
 					if debugTable {
-						slog.DebugContext(ctx.Context, "blazarTable: Render", "thisElement", thisElement.Get("className").String())
+						slog.DebugContext(ctx.Context, "blazarTable: Render", "thisElement", thisElement.ClassName())
 					}
-					parentElement := ctx.JSSrc().Call("closest", ".blazar-table__header")
+					parentElement := thisElement.Closest(".blazar-table__header")
 					if debugTable {
-						slog.DebugContext(ctx.Context, "blazarTable: Render", "parentElement", parentElement.Get("className").String())
+						slog.DebugContext(ctx.Context, "blazarTable: Render", "parentElement", parentElement.ClassName())
 					}
-					if parentElement.IsNull() {
+					if parentElement == nil {
 						return
 					}
 
-					popoverElement := parentElement.Call("querySelector", "[popover][data-popover-name='table-columns-menu']")
-					if popoverElement.IsNull() {
+					popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-columns-menu']")
+					if popoverElement == nil {
 						return
 					}
 					if debugTable {
 						slog.DebugContext(ctx.Context, "blazarTable: Render", "popoverElement", popoverElement)
 					}
 					options := app.ValueOf(map[string]any{})
-					options.Set("source", thisElement)
+					options.Set("source", thisElement.GetRawValue())
 
-					popoverElement.Call("togglePopover", options)
+					popoverElement.GetRawValue().Call("togglePopover", options)
 				}),
 		)
 	}
@@ -547,28 +548,28 @@ func (c *blazarTable[T]) Render() app.UI {
 										Flat(true).
 										Icon(tabler.IconFilledDotsVertical).
 										OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
-											thisElement := ctx.JSSrc()
+											thisElement := htmlelement.MustElement(ctx.JSSrc())
 											if debugTable {
-												slog.DebugContext(ctx.Context, "blazarTable: Render", "thisElement", thisElement.Get("className").String())
+												slog.DebugContext(ctx.Context, "blazarTable: Render", "thisElement", thisElement.ClassName())
 											}
-											parentElement := ctx.JSSrc().Call("closest", ".blazar-table__header")
+											parentElement := thisElement.Closest(".blazar-table__header")
 											if debugTable {
-												slog.DebugContext(ctx.Context, "blazarTable: Render", "parentElement", parentElement.Get("className").String())
+												slog.DebugContext(ctx.Context, "blazarTable: Render", "parentElement", parentElement.ClassName())
 											}
-											if parentElement.IsNull() {
+											if parentElement == nil {
 												return
 											}
-											popoverElement := parentElement.Call("querySelector", "[popover][data-popover-name='table-menu']")
-											if popoverElement.IsNull() {
+											popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-menu']")
+											if popoverElement == nil {
 												return
 											}
 											if debugTable {
 												slog.DebugContext(ctx.Context, "blazarTable: Render", "popoverElement", popoverElement)
 											}
 											options := app.ValueOf(map[string]any{})
-											options.Set("source", thisElement)
+											options.Set("source", thisElement.GetRawValue())
 
-											popoverElement.Call("togglePopover", options)
+											popoverElement.GetRawValue().Call("togglePopover", options)
 										}),
 								)
 						}),
@@ -611,14 +612,15 @@ func (c *blazarTable[T]) Render() app.UI {
 											slog.DebugContext(ctx.Context, "blazarTable: table-columns-menu: Apply", "popoverSelectedColumnNames", c.popoverSelectedColumnNames)
 										}
 
-										popoverElement := ctx.JSSrc().Call("closest", "[popover]")
+										thisElement := htmlelement.MustElement(ctx.JSSrc())
+										popoverElement := thisElement.Closest("[popover]")
 										if debugTable {
-											slog.DebugContext(ctx.Context, "blazarTable: table-columns-menu", "popoverElement", popoverElement.Get("className").String())
+											slog.DebugContext(ctx.Context, "blazarTable: table-columns-menu", "popoverElement", popoverElement.ClassName())
 										}
-										if popoverElement.IsNull() {
+										if popoverElement == nil {
 											return
 										}
-										popoverElement.Call("hidePopover")
+										popoverElement.GetRawValue().Call("hidePopover")
 
 										c.visibleColumnNames = make([]string, len(c.popoverSelectedColumnNames))
 										copy(c.visibleColumnNames, c.popoverSelectedColumnNames)
@@ -638,20 +640,21 @@ func (c *blazarTable[T]) Render() app.UI {
 									return
 								}
 
-								parentElement := ctx.JSSrc().Call("closest", ".blazar-table__header")
+								thisElement := htmlelement.MustElement(ctx.JSSrc())
+								parentElement := thisElement.Closest(".blazar-table__header")
 								if debugTable {
-									slog.DebugContext(ctx.Context, "blazarTable: Render", "parentElement", parentElement.Get("className").String())
+									slog.DebugContext(ctx.Context, "blazarTable: Render", "parentElement", parentElement.ClassName())
 								}
-								if parentElement.IsNull() {
+								if parentElement == nil {
 									return
 								}
 
-								popoverElement := parentElement.Call("querySelector", "[popover][data-popover-name='table-menu']")
-								if popoverElement.IsNull() {
+								popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-menu']")
+								if popoverElement == nil {
 									return
 								}
 
-								popoverElement.Call("hidePopover")
+								popoverElement.GetRawValue().Call("hidePopover")
 							}),
 					)
 			}),
