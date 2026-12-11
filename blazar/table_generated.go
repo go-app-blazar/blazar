@@ -352,7 +352,7 @@ func (c *blazarTable[T]) OnUpdate(ctx app.Context) {
 
 			input := blazarInputCheckbox.QuerySelector("input[type='checkbox']").(htmlelement.HTMLElement)
 
-			checked := input.GetRawValue().Get("checked").Bool()
+			checked := input.JSValue().Get("checked").Bool()
 
 			shouldBeChecked := slices.Contains(c.selectedRowIDs, rowID)
 
@@ -362,12 +362,12 @@ func (c *blazarTable[T]) OnUpdate(ctx app.Context) {
 
 			if shouldBeChecked {
 				if !checked {
-					input.GetRawValue().Set("checked", true)
+					input.JSValue().Set("checked", true)
 					changesMade = true
 				}
 			} else {
 				if checked {
-					input.GetRawValue().Set("checked", false)
+					input.JSValue().Set("checked", false)
 					changesMade = true
 				}
 			}
@@ -494,17 +494,17 @@ func (c *blazarTable[T]) Render() app.UI {
 						return
 					}
 
-					popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-columns-menu']")
+					popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-columns-menu']").(htmlelement.HTMLElement)
 					if popoverElement == nil {
 						return
 					}
 					if debugTable {
 						slog.DebugContext(ctx.Context, "blazarTable: Render", "popoverElement", popoverElement)
 					}
-					options := app.ValueOf(map[string]any{})
-					options.Set("source", thisElement.GetRawValue())
 
-					popoverElement.GetRawValue().Call("togglePopover", options)
+					popoverElement.TogglePopover(htmlelement.TogglePopoverOptions{
+						Source: thisElement.JSValue(),
+					})
 				}),
 		)
 	}
@@ -570,17 +570,17 @@ func (c *blazarTable[T]) Render() app.UI {
 											if parentElement == nil {
 												return
 											}
-											popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-menu']")
+											popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-menu']").(htmlelement.HTMLElement)
 											if popoverElement == nil {
 												return
 											}
 											if debugTable {
 												slog.DebugContext(ctx.Context, "blazarTable: Render", "popoverElement", popoverElement)
 											}
-											options := app.ValueOf(map[string]any{})
-											options.Set("source", thisElement.GetRawValue())
 
-											popoverElement.GetRawValue().Call("togglePopover", options)
+											popoverElement.TogglePopover(htmlelement.TogglePopoverOptions{
+												Source: thisElement,
+											})
 										}),
 								)
 						}),
@@ -624,14 +624,14 @@ func (c *blazarTable[T]) Render() app.UI {
 										}
 
 										thisElement := htmlelement.MustWrapAs[htmlelement.Element](ctx.JSSrc())
-										popoverElement := thisElement.Closest("[popover]")
+										popoverElement := thisElement.Closest("[popover]").(htmlelement.HTMLElement)
 										if debugTable {
 											slog.DebugContext(ctx.Context, "blazarTable: table-columns-menu", "popoverElement", popoverElement.ClassName())
 										}
 										if popoverElement == nil {
 											return
 										}
-										popoverElement.GetRawValue().Call("hidePopover")
+										popoverElement.HidePopover()
 
 										c.visibleColumnNames = make([]string, len(c.popoverSelectedColumnNames))
 										copy(c.visibleColumnNames, c.popoverSelectedColumnNames)
@@ -660,12 +660,12 @@ func (c *blazarTable[T]) Render() app.UI {
 									return
 								}
 
-								popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-menu']")
+								popoverElement := parentElement.QuerySelector("[popover][data-popover-name='table-menu']").(htmlelement.HTMLElement)
 								if popoverElement == nil {
 									return
 								}
 
-								popoverElement.GetRawValue().Call("hidePopover")
+								popoverElement.HidePopover()
 							}),
 					)
 			}),
@@ -738,7 +738,7 @@ func (c *blazarTable[T]) Render() app.UI {
 													Name("blazar-table-checkbox").
 													Outline(false).
 													OnChange(func(ctx app.Context, e htmlevent.Event) {
-														e.Target.Set("indeterminate", true)
+														e.Target.JSValue().Set("indeterminate", true)
 
 														if len(c.selectedRows) == 0 || (len(c.selectedRows) > 0 && len(c.selectedRows) < len(c.IRows)) {
 															c.selectedRowIDs = make([]string, len(c.rowIDs))
@@ -802,7 +802,7 @@ func (c *blazarTable[T]) Render() app.UI {
 															rowID := rowIDsToRender[rowIndex]
 
 															if debugTable {
-																slog.DebugContext(ctx.Context, "blazarTable: row: change", "e", e, "rowIndex", rowIndex, "e.Target.dataset.rowid", e.Target.Get("dataset").Get("rowid").String())
+																slog.DebugContext(ctx.Context, "blazarTable: row: change", "e", e, "rowIndex", rowIndex)
 															}
 
 															// For whatever reason, the actual `rowID` is incorrect in this handler function.
@@ -815,7 +815,7 @@ func (c *blazarTable[T]) Render() app.UI {
 																return
 															}
 
-															checked := e.Target.Get("checked").Bool()
+															checked := e.Target.JSValue().Get("checked").Bool()
 
 															c.selectRowID(rowID, checked)
 
@@ -925,7 +925,7 @@ func (c *blazarTable[T]) Render() app.UI {
 										return selectOptions
 									}()...).
 									OnChange(func(ctx app.Context, e htmlevent.Event) {
-										v := e.Target.Get("value").String()
+										v := e.Target.JSValue().Get("value").String()
 										index, err := strconv.ParseUint(v, 10, 64)
 										if err != nil {
 											return
@@ -966,7 +966,7 @@ func (c *blazarTable[T]) Render() app.UI {
 								return selectOptions
 							}()...).
 							OnChange(func(ctx app.Context, e htmlevent.Event) {
-								v := e.Target.Get("value").String()
+								v := e.Target.JSValue().Get("value").String()
 								pageSize, err := strconv.ParseUint(v, 10, 64)
 								if err != nil {
 									return

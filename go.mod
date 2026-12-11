@@ -4,7 +4,7 @@ go 1.26.2
 
 require (
 	github.com/alexflint/go-arg v1.6.1
-	github.com/go-app-blazar/appvalue v0.1.1
+	github.com/go-app-blazar/appvalue v0.1.3
 	github.com/go-app-blazar/fontawesome-font v0.1.0
 	github.com/go-app-blazar/heroicons-font v0.1.3
 	github.com/go-app-blazar/lucide-font v0.1.1
