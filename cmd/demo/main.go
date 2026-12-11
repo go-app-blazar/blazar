@@ -79,6 +79,8 @@ func main() {
 		)))
 	}
 
+	blazar.DebugTable(true)
+
 	router.Register(ctx,
 		router.Route{
 			Path: "/",
