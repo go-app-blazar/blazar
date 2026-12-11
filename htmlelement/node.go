@@ -13,20 +13,14 @@ import "github.com/maxence-charriere/go-app/v11/pkg/app"
 // For example, attempting to add children to a node type that cannot have children will throw an exception.
 //
 // See: https://developer.mozilla.org/en-US/docs/Web/API/Node
-type Node struct {
+type Node interface {
+	GetRawValue() app.Value
+}
+
+type node struct {
 	rawValue app.Value
 }
 
-func MustNode(value app.Value) *Node {
-	if value.IsNull() {
-		panic("value is null")
-	}
-	if !value.InstanceOf(app.Window().Get("Node")) {
-		panic("value is not a Node")
-	}
-	return &Node{rawValue: value}
-}
-
-func (n *Node) GetRawValue() app.Value {
+func (n *node) GetRawValue() app.Value {
 	return n.rawValue
 }

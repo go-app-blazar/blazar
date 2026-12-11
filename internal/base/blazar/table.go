@@ -325,46 +325,54 @@ func (c *blazarTable[T]) OnUpdate(ctx app.Context) {
 
 	// Fix the checkboxes.
 	ctx.Defer(func(ctx app.Context) {
-		checkboxes := ctx.JSSrc().Call("querySelectorAll", "input[name='blazar-table-row-checkbox']")
-		if !checkboxes.IsNull() {
-			length := checkboxes.Get("length").Int()
+		if debugTable {
+			slog.DebugContext(ctx.Context, "blazarTable: OnUpdate: Defer: Fixing checkboxes.", "self", fmt.Sprintf("%p", c), "selectedRowIDs", c.selectedRowIDs)
+		}
+
+		// Ensure that this works on the server side.
+		if ctx.JSSrc().IsNull() {
+			return
+		}
+
+		thisElement := htmlelement.MustWrapAs[htmlelement.Element](ctx.JSSrc())
+		blazarInputCheckboxes := thisElement.QuerySelectorAll("td.blazar-table__row-checkbox .blazar-input")
+		if debugTable {
+			slog.DebugContext(ctx.Context, "blazarTable: OnUpdate", "self", fmt.Sprintf("%p", c), "blazarInputCheckboxes", len(blazarInputCheckboxes), "selectedRowIDs", c.selectedRowIDs)
+		}
+
+		changesMade := false
+		for _, blazarInputCheckbox := range blazarInputCheckboxes {
+			rowID := blazarInputCheckbox.(htmlelement.HTMLElement).Dataset().Get("rowid")
+			if rowID == "" {
+				continue
+			}
+
+			input := blazarInputCheckbox.QuerySelector("input[type='checkbox']").(htmlelement.HTMLElement)
+
+			checked := input.GetRawValue().Get("checked").Bool()
+
+			shouldBeChecked := slices.Contains(c.selectedRowIDs, rowID)
+
 			if debugTable {
-				slog.DebugContext(ctx.Context, "blazarTable: OnUpdate", "self", fmt.Sprintf("%p", c), "checkboxes", checkboxes, "length", length, "selectedRowIDs", c.selectedRowIDs)
+				slog.DebugContext(ctx.Context, "blazarTable: OnUpdate", "self", fmt.Sprintf("%p", c), "rowID", rowID, "checked", checked, "shouldBeChecked", shouldBeChecked)
 			}
 
-			changesMade := false
-			for index := range length {
-				checkbox := checkboxes.Index(index)
-				checked := checkbox.Get("checked").Bool()
-
-				rowID := checkbox.Get("dataset").Get("rowid").String()
-				if rowID == "" {
-					continue
+			if shouldBeChecked {
+				if !checked {
+					input.GetRawValue().Set("checked", true)
+					changesMade = true
 				}
-
-				shouldBeChecked := slices.Contains(c.selectedRowIDs, rowID)
-
-				if debugTable {
-					slog.DebugContext(ctx.Context, "blazarTable: OnUpdate", "self", fmt.Sprintf("%p", c), "rowID", rowID, "checked", checked, "shouldBeChecked", shouldBeChecked)
-				}
-
-				if shouldBeChecked {
-					if !checked {
-						checkbox.Set("checked", true)
-						changesMade = true
-					}
-				} else {
-					if checked {
-						checkbox.Set("checked", false)
-						changesMade = true
-					}
+			} else {
+				if checked {
+					input.GetRawValue().Set("checked", false)
+					changesMade = true
 				}
 			}
+		}
 
-			if changesMade {
-				c.recalculateSelectedRows()
-				ctx.Update()
-			}
+		if changesMade {
+			c.recalculateSelectedRows()
+			ctx.Update()
 		}
 	})
 }
@@ -471,7 +479,7 @@ func (c *blazarTable[T]) Render() app.UI {
 
 					ctx.PreventUpdate()
 
-					thisElement := htmlelement.MustElement(ctx.JSSrc())
+					thisElement := htmlelement.MustWrapAs[htmlelement.Element](ctx.JSSrc())
 					if debugTable {
 						slog.DebugContext(ctx.Context, "blazarTable: Render", "thisElement", thisElement.ClassName())
 					}
@@ -548,7 +556,7 @@ func (c *blazarTable[T]) Render() app.UI {
 										Flat(true).
 										Icon(tabler.IconFilledDotsVertical).
 										OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
-											thisElement := htmlelement.MustElement(ctx.JSSrc())
+											thisElement := htmlelement.MustWrapAs[htmlelement.Element](ctx.JSSrc())
 											if debugTable {
 												slog.DebugContext(ctx.Context, "blazarTable: Render", "thisElement", thisElement.ClassName())
 											}
@@ -612,7 +620,7 @@ func (c *blazarTable[T]) Render() app.UI {
 											slog.DebugContext(ctx.Context, "blazarTable: table-columns-menu: Apply", "popoverSelectedColumnNames", c.popoverSelectedColumnNames)
 										}
 
-										thisElement := htmlelement.MustElement(ctx.JSSrc())
+										thisElement := htmlelement.MustWrapAs[htmlelement.Element](ctx.JSSrc())
 										popoverElement := thisElement.Closest("[popover]")
 										if debugTable {
 											slog.DebugContext(ctx.Context, "blazarTable: table-columns-menu", "popoverElement", popoverElement.ClassName())
@@ -640,7 +648,7 @@ func (c *blazarTable[T]) Render() app.UI {
 									return
 								}
 
-								thisElement := htmlelement.MustElement(ctx.JSSrc())
+								thisElement := htmlelement.MustWrapAs[htmlelement.Element](ctx.JSSrc())
 								parentElement := thisElement.Closest(".blazar-table__header")
 								if debugTable {
 									slog.DebugContext(ctx.Context, "blazarTable: Render", "parentElement", parentElement.ClassName())
@@ -773,11 +781,12 @@ func (c *blazarTable[T]) Render() app.UI {
 							}),
 							app.Range(rowsToRender).Slice(func(rowIndex int) app.UI {
 								row := rowsToRender[rowIndex]
-								rowID := rowIDsToRender[rowIndex]
 
 								return app.Tr().
 									Body(
 										app.If(len(visibleMultiRowActions) > 0, func() app.UI {
+											rowID := rowIDsToRender[rowIndex]
+
 											return app.Td().
 												Class("blazar-table__row-checkbox").
 												Body(
@@ -787,13 +796,18 @@ func (c *blazarTable[T]) Render() app.UI {
 														DataSet("rowid", rowID).
 														Value(slices.Contains(c.selectedRowIDs, rowID)).
 														OnChange(func(ctx app.Context, e htmlevent.Event) {
+															rowID := rowIDsToRender[rowIndex]
+
 															if debugTable {
 																slog.DebugContext(ctx.Context, "blazarTable: row: change", "e", e, "rowIndex", rowIndex, "e.Target.dataset.rowid", e.Target.Get("dataset").Get("rowid").String())
 															}
 
 															// For whatever reason, the actual `rowID` is incorrect in this handler function.
 															// Because of that, we need to extract it from the checkbox itself.
-															rowID := e.Target.Get("dataset").Get("rowid").String()
+															//rowID := e.Target.Get("dataset").Get("rowid").String()
+															if debugTable {
+																slog.DebugContext(ctx.Context, "blazarTable: row: change", "rowID", rowID)
+															}
 															if rowID == "" {
 																return
 															}
