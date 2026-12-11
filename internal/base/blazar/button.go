@@ -1,6 +1,7 @@
 package blazar
 
 import (
+	"github.com/go-app-blazar/blazar/htmlelement"
 	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -142,7 +143,9 @@ func (c *blazarButton) Render() app.UI {
 		Title(c.ITitle).
 		OnKeyPress(htmlevent.WrapKeyboardEvent(func(ctx app.Context, e htmlevent.KeyboardEvent) {
 			if e.Key == "Enter" || e.Key == " " {
-				e.Target.Call("click")
+				if v, ok := e.Target.Interface().(htmlelement.HTMLElement); ok {
+					v.Click()
+				}
 
 				e.PreventDefault()
 			}

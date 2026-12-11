@@ -1,7 +1,5 @@
 package htmlelement
 
-import "github.com/maxence-charriere/go-app/v11/pkg/app"
-
 // The DOM Node interface is an abstract base class upon which many other DOM API objects are based, thus letting those object types be used similarly and often interchangeably.
 // As an abstract class, there is no such thing as a plain Node object.
 // All objects that implement Node functionality are based on one of its subclasses. Most notable are Document, Element, and DocumentFragment.
@@ -14,13 +12,9 @@ import "github.com/maxence-charriere/go-app/v11/pkg/app"
 //
 // See: https://developer.mozilla.org/en-US/docs/Web/API/Node
 type Node interface {
-	GetRawValue() app.Value
+	EventTarget
 }
 
 type node struct {
-	rawValue app.Value
-}
-
-func (n *node) GetRawValue() app.Value {
-	return n.rawValue
+	eventTarget
 }

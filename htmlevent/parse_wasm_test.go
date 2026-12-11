@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
@@ -31,13 +32,13 @@ func TestParse(t *testing.T) {
 	err := Parse(appEvent, &e)
 	require.NoError(t, err)
 
-	require.True(t, e.AltKey)
-	require.Equal(t, 100, e.ClientX)
-	require.Equal(t, 200, e.ClientY)
-	require.True(t, e.ShiftKey)
+	assert.True(t, e.AltKey)
+	assert.Equal(t, 100, e.ClientX)
+	assert.Equal(t, 200, e.ClientY)
+	assert.True(t, e.ShiftKey)
 
 	e.PreventDefault()
-	require.Equal(t, 1, preventDefaultCalled)
+	assert.Equal(t, 1, preventDefaultCalled)
 	e.StopImmediatePropagation()
-	require.Equal(t, 1, stopImmediatePropagationCalled)
+	assert.Equal(t, 1, stopImmediatePropagationCalled)
 }

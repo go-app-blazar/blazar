@@ -121,7 +121,7 @@ func (c *IconPage) Render() app.UI {
 								c.filter = c.filterPlaceholder
 							}).
 							OnKeyUp(func(ctx app.Context, e htmlevent.KeyboardEvent) {
-								c.filter = e.Target.Get("value").String()
+								c.filter = e.Target.JSValue().Get("value").String()
 							}),
 					),
 				),

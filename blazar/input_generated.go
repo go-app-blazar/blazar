@@ -257,7 +257,7 @@ func (c *blazarInput[T]) Render() app.UI {
 
 					if c.BindValue != nil {
 						if kind == reflect.Bool {
-							boolValue := reflect.ValueOf(event.Target.Get("checked").Bool())
+							boolValue := reflect.ValueOf(event.Target.JSValue().Get("checked").Bool())
 							*c.BindValue = boolValue.Convert(reflect.TypeOf(c.IValue)).Interface().(T)
 						} else {
 							c.ValueTo(c.BindValue)(ctx, e)
@@ -271,7 +271,7 @@ func (c *blazarInput[T]) Render() app.UI {
 					if event.Key == "Enter" {
 						if c.BindValue != nil {
 							if kind == reflect.Bool {
-								boolValue := reflect.ValueOf(event.Target.Get("checked").Bool())
+								boolValue := reflect.ValueOf(event.Target.JSValue().Get("checked").Bool())
 								*c.BindValue = boolValue.Convert(reflect.TypeOf(c.IValue)).Interface().(T)
 							} else {
 								c.ValueTo(c.BindValue)(ctx, e)
