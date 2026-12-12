@@ -85,11 +85,11 @@ func (c *blazarMainLayout) OnMount(ctx app.Context) {
 	}
 
 	c.matchMedia = matchmedia.New(ctx, "screen and (max-width: "+c.IResponsiveWidth+")")
-	ctx.Handle(c.matchMedia.ActionName(), func(ctx app.Context, a app.Action) {
+	c.matchMedia.SetOnChange(func(ctx app.Context, value bool) {
 		if debugMainLayout {
-			slog.DebugContext(ctx.Context, "MainLayout: MatchMedia: OnChange", "value", a.Value)
+			slog.DebugContext(ctx.Context, "MainLayout: MatchMedia: OnChange", "value", value)
 		}
-		value := a.Value.(bool)
+
 		ctx.Dispatch(func(ctx app.Context) {
 			c.narrow = value
 		})
