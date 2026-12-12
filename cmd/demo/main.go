@@ -12,6 +12,7 @@ import (
 	"github.com/go-app-blazar/blazar/blazar"
 	"github.com/go-app-blazar/blazar/blazarapp"
 	"github.com/go-app-blazar/blazar/demo"
+	"github.com/go-app-blazar/blazar/matchmedia"
 	"github.com/go-app-blazar/blazar/plugin/fontawesome"
 	"github.com/go-app-blazar/blazar/plugin/heroicons"
 	"github.com/go-app-blazar/blazar/plugin/lucide"
@@ -79,65 +80,71 @@ func main() {
 		)))
 	}
 
-	blazar.DebugTable(true)
+	matchmedia.Debug(true)
+	blazar.DebugMainLayout(true)
+	router.Debug(true)
 
 	router.Register(ctx,
 		router.Route{
 			Path: "/",
 			Component: func() app.Composer {
-				return blazar.MainLayout().
-					HeadlineBody(
-						app.A().
-							Href("/").
-							Text("Blazar Demo"),
-					).
-					DrawerBody(
-						app.Div().
-							Body(
-								blazar.Item().
-									Label("App Bar").
-									To("/app-bar"),
-								blazar.Item().
-									Label("Button").
-									To("/button"),
-								blazar.Item().
-									Label("Card").
-									To("/card"),
-								blazar.Item().
-									Label("Collapse").
-									To("/collapse"),
-								blazar.Item().
-									Label("Copy").
-									To("/copy"),
-								blazar.Item().
-									Label("Form").
-									To("/form"),
-								blazar.Item().
-									Label("Icon").
-									To("/icon"),
-								blazar.Item().
-									Label("Input").
-									To("/input"),
-								blazar.Item().
-									Label("Media").
-									To("/media"),
-								blazar.Item().
-									Label("Progress").
-									To("/progress"),
-								blazar.Item().
-									Label("Select").
-									To("/select"),
-								blazar.Item().
-									Label("Snackbar").
-									To("/snackbar"),
-								blazar.Item().
-									Label("StatusBar").
-									To("/statusbar"),
-								blazar.Item().
-									Label("Table").
-									To("/table"),
-							),
-					)
+				return blazar.MainLayoutComposer().
+					HeadlineBodyFunction(func() []app.UI {
+						return []app.UI{
+							app.A().
+								Href("/").
+								Text("Blazar Demo"),
+						}
+					}).
+					DrawerBodyFunction(func() []app.UI {
+						return []app.UI{
+							app.Div().
+								Body(
+									blazar.Item().
+										Label("App Bar").
+										To("/app-bar"),
+									blazar.Item().
+										Label("Button").
+										To("/button"),
+									blazar.Item().
+										Label("Card").
+										To("/card"),
+									blazar.Item().
+										Label("Collapse").
+										To("/collapse"),
+									blazar.Item().
+										Label("Copy").
+										To("/copy"),
+									blazar.Item().
+										Label("Form").
+										To("/form"),
+									blazar.Item().
+										Label("Icon").
+										To("/icon"),
+									blazar.Item().
+										Label("Input").
+										To("/input"),
+									blazar.Item().
+										Label("Media").
+										To("/media"),
+									blazar.Item().
+										Label("Progress").
+										To("/progress"),
+									blazar.Item().
+										Label("Select").
+										To("/select"),
+									blazar.Item().
+										Label("Snackbar").
+										To("/snackbar"),
+									blazar.Item().
+										Label("StatusBar").
+										To("/statusbar"),
+									blazar.Item().
+										Label("Table").
+										To("/table"),
+								),
+						}
+					})
 			},
 			Children: []router.Route{
 				{
