@@ -32,7 +32,8 @@ var _ app.Mounter = (*blazarButton)(nil)
 
 func (c *blazarButton) OnMount(ctx app.Context) {
 	if c.IAutoFocus {
-		c.JSValue().Call("focus")
+		htmlElement := htmlelement.MustWrapAs[htmlelement.HTMLElement](c.JSValue())
+		htmlElement.Focus()
 	}
 }
 
@@ -143,7 +144,7 @@ func (c *blazarButton) Render() app.UI {
 		Title(c.ITitle).
 		OnKeyPress(htmlevent.WrapKeyboardEvent(func(ctx app.Context, e htmlevent.KeyboardEvent) {
 			if e.Key == "Enter" || e.Key == " " {
-				if v, ok := e.Target.Interface().(htmlelement.HTMLElement); ok {
+				if v, ok := e.Target.(htmlelement.HTMLElement); ok {
 					v.Click()
 				}
 

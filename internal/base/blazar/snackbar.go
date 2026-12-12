@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/go-app-blazar/blazar/htmlelement"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -41,7 +42,8 @@ func (c *blazarSnackbar) OnMount(ctx app.Context) {
 			c.message.duration = 10 * time.Second
 		}
 
-		c.JSValue().Get("classList").Call("add", "blazar-snackbar--visible")
+		htmlElement := htmlelement.MustWrapAs[htmlelement.Element](c.JSValue())
+		htmlElement.ClassList().Add("blazar-snackbar--visible")
 		if c.timer != nil {
 			if debugSnackbar {
 				slog.DebugContext(context.TODO(), "Snackbar: Stopping existing timer.")
@@ -55,7 +57,7 @@ func (c *blazarSnackbar) OnMount(ctx app.Context) {
 			if c == nil || c.JSValue() == nil || c.JSValue().Get("classList").IsUndefined() {
 				return
 			}
-			c.JSValue().Get("classList").Call("remove", "blazar-snackbar--visible")
+			htmlElement.ClassList().Remove("blazar-snackbar--visible")
 		})
 	})
 	c.observer = &observer
@@ -101,10 +103,11 @@ func (c *blazarSnackbar) Render() app.UI {
 					}
 					c.timer.Stop()
 				}
-				if c == nil || c.JSValue() == nil || c.JSValue().Get("classList").IsUndefined() {
+				if c == nil || c.JSValue() == nil { // TODO: DO WE NEED THIS?
 					return
 				}
-				c.JSValue().Get("classList").Call("remove", "blazar-snackbar--visible")
+				htmlElement := htmlelement.MustWrapAs[htmlelement.Element](c.JSValue())
+				htmlElement.ClassList().Remove("blazar-snackbar--visible")
 			},
 		}
 		actions = append(actions, action)

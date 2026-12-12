@@ -46,16 +46,16 @@ func (e *JSEvent) StopImmediatePropagation() {
 // See: https://developer.mozilla.org/en-US/docs/Web/API/Event
 type Event struct {
 	JSEvent
-	Bubbles          bool         `javascript:"bubbles"`
-	Cancelable       bool         `javascript:"cancelable"`
-	Composed         bool         `javascript:"composed"`
-	CurrentTarget    *EventTarget `javascript:"currentTarget"`
-	DefaultPrevented bool         `javascript:"defaultPrevented"`
-	EventPhase       int          `javascript:"eventPhase"`
-	IsTrusted        bool         `javascript:"isTrusted"`
-	Target           *EventTarget `javascript:"target"`
-	TimeStamp        int64        `javascript:"timeStamp"`
-	Type             string       `javascript:"type"`
+	Bubbles          bool                    `javascript:"bubbles"`
+	Cancelable       bool                    `javascript:"cancelable"`
+	Composed         bool                    `javascript:"composed"`
+	CurrentTarget    htmlelement.EventTarget `javascript:"currentTarget"`
+	DefaultPrevented bool                    `javascript:"defaultPrevented"`
+	EventPhase       int                     `javascript:"eventPhase"`
+	IsTrusted        bool                    `javascript:"isTrusted"`
+	Target           htmlelement.EventTarget `javascript:"target"`
+	TimeStamp        int64                   `javascript:"timeStamp"`
+	Type             string                  `javascript:"type"`
 }
 
 // UIEvent is the base event type for UI events.
@@ -94,23 +94,23 @@ type KeyboardEvent struct {
 // See: https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
 type MouseEvent struct {
 	UIEvent
-	AltKey        bool         `javascript:"altKey"`
-	Button        int          `javascript:"button"`
-	Buttons       int          `javascript:"buttons"`
-	ClientX       int          `javascript:"clientX"`
-	ClientY       int          `javascript:"clientY"`
-	CtrlKey       bool         `javascript:"ctrlKey"`
-	MetaKey       bool         `javascript:"metaKey"`
-	MovementX     int          `javascript:"movementX"`
-	MovementY     int          `javascript:"movementY"`
-	OffsetX       int          `javascript:"offsetX"`
-	OffsetY       int          `javascript:"offsetY"`
-	PageX         int          `javascript:"pageX"`
-	PageY         int          `javascript:"pageY"`
-	RelatedTarget *EventTarget `javascript:"relatedTarget"`
-	ScreenX       int          `javascript:"screenX"`
-	ScreenY       int          `javascript:"screenY"`
-	ShiftKey      bool         `javascript:"shiftKey"`
+	AltKey        bool                    `javascript:"altKey"`
+	Button        int                     `javascript:"button"`
+	Buttons       int                     `javascript:"buttons"`
+	ClientX       int                     `javascript:"clientX"`
+	ClientY       int                     `javascript:"clientY"`
+	CtrlKey       bool                    `javascript:"ctrlKey"`
+	MetaKey       bool                    `javascript:"metaKey"`
+	MovementX     int                     `javascript:"movementX"`
+	MovementY     int                     `javascript:"movementY"`
+	OffsetX       int                     `javascript:"offsetX"`
+	OffsetY       int                     `javascript:"offsetY"`
+	PageX         int                     `javascript:"pageX"`
+	PageY         int                     `javascript:"pageY"`
+	RelatedTarget htmlelement.EventTarget `javascript:"relatedTarget"`
+	ScreenX       int                     `javascript:"screenX"`
+	ScreenY       int                     `javascript:"screenY"`
+	ShiftKey      bool                    `javascript:"shiftKey"`
 }
 
 const (
@@ -150,67 +150,7 @@ type PointerEvent struct {
 // See: https://developer.mozilla.org/en-US/docs/Web/API/ToggleEvent
 type Toggle struct {
 	Event
-	OldState string   `javascript:"oldState"`
-	NewState string   `javascript:"newState"`
-	Source   *Element `javascript:"source"`
-}
-
-type EventTarget struct {
-	target htmlelement.EventTarget
-}
-
-var _ app.Wrapper = (*EventTarget)(nil)
-
-func (e *EventTarget) JSValue() app.Value {
-	return e.target.JSValue()
-}
-
-func (e *EventTarget) Interface() htmlelement.EventTarget {
-	return e.target
-}
-
-func (e *EventTarget) UnmarshalJavascript(value app.Value) error {
-	if value.IsUndefined() {
-		return nil
-	}
-	if value.IsNull() {
-		return nil
-	}
-
-	v, err := htmlelement.WrapAs[htmlelement.EventTarget](value)
-	if err != nil {
-		return err
-	}
-	e.target = v
-	return nil
-}
-
-type Element struct {
-	target htmlelement.Element
-}
-
-var _ app.Wrapper = (*Element)(nil)
-
-func (e *Element) JSValue() app.Value {
-	return e.target.JSValue()
-}
-
-func (e *Element) Interface() htmlelement.Element {
-	return e.target
-}
-
-func (e *Element) UnmarshalJavascript(value app.Value) error {
-	if value.IsUndefined() {
-		return nil
-	}
-	if value.IsNull() {
-		return nil
-	}
-
-	v, err := htmlelement.WrapAs[htmlelement.Element](value)
-	if err != nil {
-		return err
-	}
-	e.target = v
-	return nil
+	OldState string              `javascript:"oldState"`
+	NewState string              `javascript:"newState"`
+	Source   htmlelement.Element `javascript:"source"`
 }
