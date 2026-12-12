@@ -27,8 +27,10 @@ func (c *MediaPage) OnMount(ctx app.Context) {
 	c.matchMedia = matchmedia.New(ctx, c.mediaQuery1)
 	c.matchMedia.SetOnChange(func(ctx app.Context, value bool) {
 		slog.DebugContext(ctx.Context, "MediaPage: MatchMedia: OnChange", "value", value)
-		c.result1 = value
-		ctx.Update()
+
+		ctx.Dispatch(func(ctx app.Context) {
+			c.result1 = value
+		})
 	})
 }
 
