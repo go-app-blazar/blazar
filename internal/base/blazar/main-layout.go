@@ -6,7 +6,6 @@ import (
 
 	"github.com/go-app-blazar/blazar/matchmedia"
 	"github.com/go-app-blazar/blazar/mix"
-	"github.com/go-app-blazar/router"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -14,8 +13,6 @@ import (
 type blazarMainLayout struct {
 	app.Compo
 	mix.MixHTML
-	mix.MixComposer
-	mix.MixRouterViewComponent
 
 	IHeadlineText    string
 	IHeadlineBody    []app.UI
@@ -23,6 +20,7 @@ type blazarMainLayout struct {
 	ISubtitleBody    []app.UI
 	ITrailerBody     []app.UI
 	IDrawerBody      []app.UI
+	IBody            []app.UI
 	IResponsiveWidth string
 
 	matchMedia    *matchmedia.MatchMedia
@@ -30,7 +28,6 @@ type blazarMainLayout struct {
 	drawerVisible bool
 }
 
-var _ router.RouterViewInterface = (*blazarMainLayout)(nil)
 var _ app.Mounter = (*blazarMainLayout)(nil)
 
 func MainLayout() *blazarMainLayout {
@@ -77,6 +74,11 @@ func (c *blazarMainLayout) DrawerBody(body ...app.UI) *blazarMainLayout {
 	return c
 }
 
+func (c *blazarMainLayout) Body(body ...app.UI) *blazarMainLayout {
+	c.IBody = body
+	return c
+}
+
 func (c *blazarMainLayout) OnMount(ctx app.Context) {
 	if debugMainLayout {
 		slog.DebugContext(ctx.Context, "MainLayout: OnMount", "responsiveWidth", c.IResponsiveWidth)
@@ -87,9 +89,10 @@ func (c *blazarMainLayout) OnMount(ctx app.Context) {
 		if debugMainLayout {
 			slog.DebugContext(ctx.Context, "MainLayout: MatchMedia: OnChange", "value", value)
 		}
-		c.narrow = value
 
-		ctx.Update()
+		ctx.Dispatch(func(ctx app.Context) {
+			c.narrow = value
+		})
 	})
 }
 
@@ -147,8 +150,8 @@ func (c *blazarMainLayout) Render() app.UI {
 					app.Div().
 						Class("blazar-main-layout__content").
 						Body(
-							app.If(c.RouterViewComponent.RouterView() != nil, func() app.UI {
-								return c.RouterViewComponent.RouterView()
+							app.IfSlice(len(c.IBody) > 0, func() []app.UI {
+								return c.IBody
 							}),
 						),
 				),

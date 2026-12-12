@@ -4,17 +4,11 @@
 package blazar
 
 import (
-	"github.com/go-app-blazar/router"
-
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
 type BlazarMainLayout interface {
 	app.UI
-
-	app.Composer
-
-	router.RouterViewInterface
 
 	// Attr sets an attribute with its associated value, allowing for flexible HTML customization.
 	//
@@ -59,6 +53,8 @@ type BlazarMainLayout interface {
 	//
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarMainLayout
+
+	Body(body ...app.UI) BlazarMainLayout
 
 	DrawerBody(body ...app.UI) BlazarMainLayout
 
