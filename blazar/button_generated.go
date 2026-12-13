@@ -145,7 +145,7 @@ func (c *blazarButton) Render() app.UI {
 		Role("button").
 		Body(innerElement).
 		Title(c.ITitle).
-		OnKeyPress(htmlevent.WrapKeyboardEvent(func(ctx app.Context, e htmlevent.KeyboardEvent) {
+		OnKeyPress(htmlevent.WrapEventAs(func(ctx app.Context, e htmlevent.KeyboardEvent) {
 			if e.Key == "Enter" || e.Key == " " {
 				if v, ok := e.Target.(htmlelement.HTMLElement); ok {
 					v.Click()
