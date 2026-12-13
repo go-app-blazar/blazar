@@ -64,17 +64,17 @@ func (c *SnackbarPage) Render() app.UI {
 							Body(
 								app.A().
 									Text("Small").
-									OnClick(htmlevent.WrapMouseEvent(func(ctx app.Context, e htmlevent.MouseEvent) {
+									OnClick(htmlevent.WrapEventAs(func(ctx app.Context, e htmlevent.MouseEvent) {
 										c.message = "Hello, World!"
 									})),
 								app.A().
 									Text("Medium").
-									OnClick(htmlevent.WrapMouseEvent(func(ctx app.Context, e htmlevent.MouseEvent) {
+									OnClick(htmlevent.WrapEventAs(func(ctx app.Context, e htmlevent.MouseEvent) {
 										c.message = "This is a medium-sized message."
 									})),
 								app.A().
 									Text("Large").
-									OnClick(htmlevent.WrapMouseEvent(func(ctx app.Context, e htmlevent.MouseEvent) {
+									OnClick(htmlevent.WrapEventAs(func(ctx app.Context, e htmlevent.MouseEvent) {
 										c.message = "This is a large-sized message. It is used to display important information that needs to be read by the user."
 									})),
 							),

@@ -90,6 +90,14 @@ type KeyboardEvent struct {
 	ShiftKey    bool   `javascript:"shiftKey"`
 }
 
+// The MediaQueryListEvent object stores information on the changes that have happened to a MediaQueryList object — instances are available as the event object on a function referenced by a change event.
+// See: https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryListEvent
+type MediaQueryListEvent struct {
+	Event
+	Matches bool   `javascript:"matches"`
+	Media   string `javascript:"media"`
+}
+
 // MouseEvent is the event type for mouse events.
 // See: https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
 type MouseEvent struct {
