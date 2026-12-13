@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
@@ -61,13 +62,16 @@ func (m *MatchMedia) SetQuery(mediaQuery string) {
 	m.jsMediaQueryListener = app.FuncOf(func(this app.Value, args []app.Value) any {
 		//slog.DebugContext(context.TODO(), "MatchMedia: OnChange", "args", args)
 
-		m.value = args[0].Get("matches").Bool()
-		if debugMatchMedia {
-			slog.DebugContext(context.TODO(), "MatchMedia: OnChange", "value", m.value)
-		}
+		jsEvent := args[0]
+		mediaQueryListEvent := htmlevent.MustParseAs[htmlevent.MediaQueryListEvent](app.Event{Value: jsEvent})
 
-		if m.onChangeCallback != nil {
-			if len(args) > 0 {
+		if m.value != mediaQueryListEvent.Matches {
+			m.value = mediaQueryListEvent.Matches
+			if debugMatchMedia {
+				slog.DebugContext(context.TODO(), "MatchMedia: OnChange", "matches", mediaQueryListEvent.Matches, "media", mediaQueryListEvent.Media)
+			}
+
+			if m.onChangeCallback != nil {
 				m.onChangeCallback(m.ctx, m.value)
 			}
 		}

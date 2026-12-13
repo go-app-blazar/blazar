@@ -40,35 +40,35 @@ func (c *MixEvents) MixOn(name string, eventHandler app.EventHandler, options ..
 }
 
 func (c *MixEvents) MixOnChange(function func(ctx app.Context, e htmlevent.Event)) {
-	c.MixOn(htmlevent.EventChange, htmlevent.WrapEvent(function))
+	c.MixOn(htmlevent.EventChange, htmlevent.WrapEventAs(function))
 }
 
 func (c *MixEvents) MixOnClick(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn(htmlevent.EventClick, htmlevent.WrapMouseEvent(function))
+	c.MixOn(htmlevent.EventClick, htmlevent.WrapEventAs(function))
 }
 
 func (c *MixEvents) MixOnDoubleClick(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn(htmlevent.EventDoubleClick, htmlevent.WrapMouseEvent(function))
+	c.MixOn(htmlevent.EventDoubleClick, htmlevent.WrapEventAs(function))
 }
 
 func (c *MixEvents) MixOnMouseUp(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn(htmlevent.EventMouseUp, htmlevent.WrapMouseEvent(function))
+	c.MixOn(htmlevent.EventMouseUp, htmlevent.WrapEventAs(function))
 }
 
 func (c *MixEvents) MixOnMouseDown(function func(ctx app.Context, e htmlevent.MouseEvent)) {
-	c.MixOn(htmlevent.EventMouseDown, htmlevent.WrapMouseEvent(function))
+	c.MixOn(htmlevent.EventMouseDown, htmlevent.WrapEventAs(function))
 }
 
 func (c *MixEvents) MixOnKeyDown(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
-	c.MixOn(htmlevent.EventKeyDown, htmlevent.WrapKeyboardEvent(function))
+	c.MixOn(htmlevent.EventKeyDown, htmlevent.WrapEventAs(function))
 }
 
 func (c *MixEvents) MixOnKeyPress(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
-	c.MixOn(htmlevent.EventKeyPress, htmlevent.WrapKeyboardEvent(function))
+	c.MixOn(htmlevent.EventKeyPress, htmlevent.WrapEventAs(function))
 }
 
 func (c *MixEvents) MixOnKeyUp(function func(ctx app.Context, e htmlevent.KeyboardEvent)) {
-	c.MixOn(htmlevent.EventKeyUp, htmlevent.WrapKeyboardEvent(function))
+	c.MixOn(htmlevent.EventKeyUp, htmlevent.WrapEventAs(function))
 }
 
 func WithOn(name string, eventHandler app.EventHandler) eventHandlerEvent {
