@@ -5,6 +5,9 @@ import (
 	"log/slog"
 
 	"github.com/go-app-blazar/blazar/blazar"
+	"github.com/go-app-blazar/blazar/htmlelement"
+	"github.com/go-app-blazar/blazar/htmlelement/mediaquery"
+	"github.com/go-app-blazar/blazar/htmlelement/window"
 	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/matchmedia"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -21,6 +24,9 @@ type MediaPage struct {
 
 	matchMedia1 *matchmedia.MatchMedia
 	matchMedia2 *matchmedia.MatchMedia
+
+	mediaQueryList1 mediaquery.MediaQueryList
+	result3         bool
 }
 
 func (c *MediaPage) OnMount(ctx app.Context) {
@@ -46,6 +52,21 @@ func (c *MediaPage) OnMount(ctx app.Context) {
 			c.result2 = value
 		})
 	})
+
+	c.mediaQueryList1 = window.MatchMedia(c.mediaQuery1)
+	c.mediaQueryList1.AddEventListener(
+		"change",
+		htmlevent.WrapEventListener(func(event htmlevent.MediaQueryListEvent) {
+			if event.Matches != c.result3 {
+				slog.DebugContext(ctx.Context, "MediaPage: MediaQueryList1: OnChange", "event.Matches", event.Matches)
+
+				ctx.Dispatch(func(ctx app.Context) {
+					c.result3 = c.mediaQueryList1.Matches()
+				})
+			}
+		}),
+		htmlelement.AddEventListenerOptions{},
+	)
 }
 
 func (c *MediaPage) OnNav(ctx app.Context) {
@@ -87,6 +108,8 @@ func (c *MediaPage) Render() app.UI {
 					app.Pre().Text(c.result1),
 					app.Div().Text("Media Query 2"),
 					app.Pre().Text(c.result2),
+					app.Div().Text("Media Query List 1"),
+					app.Pre().Text(c.result3),
 				),
 		)
 }

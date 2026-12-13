@@ -19,7 +19,7 @@ type EventTarget interface {
 	// TODO: DispatchEvent(event app.Event)
 }
 
-var _ app.Wrapper = (*node)(nil)
+var _ app.Wrapper = (EventTarget)(nil)
 
 type AddEventListenerOptions struct {
 	Capture bool
@@ -30,35 +30,4 @@ type AddEventListenerOptions struct {
 
 type RemoveEventListenerOptions struct {
 	Capture bool
-}
-
-type eventTarget struct {
-	rawValue app.Value
-}
-
-func (t *eventTarget) JSValue() app.Value {
-	return t.rawValue
-}
-
-func (t *eventTarget) AddEventListener(name string, listener app.Func, options AddEventListenerOptions) {
-	jsOptions := app.ValueOf(map[string]any{})
-	if options.Capture {
-		jsOptions.Set("capture", true)
-	}
-	if options.Once {
-		jsOptions.Set("once", true)
-	}
-	if options.Passive {
-		jsOptions.Set("passive", true)
-	}
-	// TODO: Support AbortSignal.
-	t.rawValue.Call("addEventListener", name, listener, options)
-}
-
-func (t *eventTarget) RemoveEventListener(name string, listener app.Func, options RemoveEventListenerOptions) {
-	jsOptions := app.ValueOf(map[string]any{})
-	if options.Capture {
-		jsOptions.Set("capture", true)
-	}
-	t.rawValue.Call("removeEventListener", name, listener, jsOptions)
 }

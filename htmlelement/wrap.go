@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"slices"
+	"strings"
 
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -24,6 +26,32 @@ func MustWrapAs[T any](value app.Value) T {
 	return v
 }
 
+type wrapperStruct struct {
+	instanceOf string
+	function   func(value app.Value) Node
+}
+
+var wrappers []wrapperStruct
+
+func RegisterWrapper(instanceOf string, function func(value app.Value) Node) {
+	wrappers = append(wrappers, wrapperStruct{instanceOf: instanceOf, function: function})
+}
+
+func init() {
+	RegisterWrapper("EventTarget", func(value app.Value) Node {
+		return NewEventTargetImplementation(value)
+	})
+	RegisterWrapper("Node", func(value app.Value) Node {
+		return NewNodeImplementation(value)
+	})
+	RegisterWrapper("Element", func(value app.Value) Node {
+		return NewElementImplementation(value)
+	})
+	RegisterWrapper("HTMLElement", func(value app.Value) Node {
+		return NewHTMLElementImplementation(value)
+	})
+}
+
 func Wrap(value app.Value) (Node, error) {
 	if value == nil {
 		return nil, fmt.Errorf("value is nil")
@@ -35,20 +63,18 @@ func Wrap(value app.Value) (Node, error) {
 		return nil, fmt.Errorf("value is null")
 	}
 
-	if app.Window().Get("HTMLElement").Type() == app.TypeFunction && value.InstanceOf(app.Window().Get("HTMLElement")) {
-		return &htmlElement{element: element{node: node{eventTarget: eventTarget{rawValue: value}}}}, nil
-	}
-	if app.Window().Get("Element").Type() == app.TypeFunction && value.InstanceOf(app.Window().Get("Element")) {
-		return &element{node: node{eventTarget: eventTarget{rawValue: value}}}, nil
-	}
-	if app.Window().Get("Node").Type() == app.TypeFunction && value.InstanceOf(app.Window().Get("Node")) {
-		return &node{eventTarget: eventTarget{rawValue: value}}, nil
-	}
-	if app.Window().Get("EventTarget").Type() == app.TypeFunction && value.InstanceOf(app.Window().Get("EventTarget")) {
-		return &eventTarget{rawValue: value}, nil
+	for _, wrapperStruct := range slices.Backward(wrappers) {
+		if app.Window().Get(wrapperStruct.instanceOf).Type() == app.TypeFunction && value.InstanceOf(app.Window().Get(wrapperStruct.instanceOf)) {
+			return wrapperStruct.function(value), nil
+		}
 	}
 
-	return nil, errors.New("value is not a valid HTMLElement, Element, Node, or EventTarget")
+	names := []string{}
+	for _, wrapperStruct := range wrappers {
+		names = append(names, wrapperStruct.instanceOf)
+	}
+
+	return nil, errors.New("value is not an instance of: " + strings.Join(names, ", "))
 }
 
 func WrapAs[T any](value app.Value) (T, error) {
