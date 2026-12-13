@@ -114,17 +114,20 @@ func (c *blazarMainLayout) Render() app.UI {
 
 	iconVisible := false
 	drawerVisibleClass := ""
+	drawerFloatClass := ""
 	if len(c.IDrawerBody) > 0 {
 		drawerVisibleClass = "visible"
 
 		if c.narrow {
 			iconVisible = true
+			drawerFloatClass = "blazar-main-layout__drawer--float"
 			drawerVisibleClass = ""
 			if c.drawerVisible {
 				drawerVisibleClass = "visible"
 			}
 		}
 	}
+	slog.DebugContext(context.TODO(), "MainLayout: Render", "drawerVisibleClass", drawerVisibleClass, "drawerFloatClass", drawerFloatClass)
 
 	var finalElement app.UI
 	finalElement = app.Div().
@@ -147,7 +150,7 @@ func (c *blazarMainLayout) Render() app.UI {
 				Body(
 					app.If(len(c.IDrawerBody) > 0, func() app.UI {
 						return app.Div().
-							Class("blazar-main-layout__drawer", drawerVisibleClass).
+							Class("blazar-main-layout__drawer", drawerVisibleClass, drawerFloatClass).
 							Body(c.IDrawerBody...)
 					}),
 					app.Div().

@@ -514,6 +514,12 @@ a.blazar-item {
 		display: block;
 	}
 
+	.blazar-main-layout__drawer.blazar-main-layout__drawer--float {
+		position: absolute;
+		background-color: white;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	}
+
 	.blazar-main-layout__header {
 		@media print {
 			display: none !important;
