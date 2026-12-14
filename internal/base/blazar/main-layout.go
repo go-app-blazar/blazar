@@ -140,9 +140,13 @@ func (c *blazarMainLayout) Render() app.UI {
 				Class("blazar-main-layout__body").
 				Body(
 					app.If(len(c.IDrawerBody) > 0, func() app.UI {
-						return app.Div().
+						div := app.Div().
 							Class("blazar-main-layout__drawer", drawerVisibleClass, drawerFloatClass).
 							Body(c.IDrawerBody...)
+						if c.narrow {
+							div.Attr("popover", "auto")
+						}
+						return div
 					}),
 					app.Div().
 						Class("blazar-main-layout__content").
