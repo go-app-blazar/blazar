@@ -29,7 +29,9 @@ func (t *EventTargetImplementation) AddEventListener(name string, listener app.F
 	if options.Passive {
 		jsOptions.Set("passive", true)
 	}
-	// TODO: Support AbortSignal.
+	if options.Signal != nil {
+		jsOptions.Set("signal", options.Signal)
+	}
 	t.JSValue().Call("addEventListener", name, listener, jsOptions)
 }
 

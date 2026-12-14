@@ -7,7 +7,10 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/go-app-blazar/blazar/matchmedia"
+	"github.com/go-app-blazar/blazar/htmlelement"
+	"github.com/go-app-blazar/blazar/htmlelement/mediaquery"
+	"github.com/go-app-blazar/blazar/htmlelement/window"
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -26,9 +29,9 @@ type blazarMainLayout struct {
 	IBody            []app.UI
 	IResponsiveWidth string
 
-	matchMedia    *matchmedia.MatchMedia
-	narrow        bool
-	drawerVisible bool
+	mediaQueryList mediaquery.MediaQueryList
+	narrow         bool
+	drawerVisible  bool
 }
 
 var _ app.Mounter = (*blazarMainLayout)(nil)
@@ -39,11 +42,26 @@ func MainLayout() BlazarMainLayout {
 	}
 }
 
+func (c *blazarMainLayout) onUpdateIResponsiveWidth(ctx app.Context) {
+	c.mediaQueryList = window.MatchMedia("screen and (max-width: " + c.IResponsiveWidth + ")")
+	c.narrow = c.mediaQueryList.Matches()
+	c.mediaQueryList.AddEventListener(
+		"change",
+		htmlevent.WrapEventListener(func(event htmlevent.MediaQueryListEvent) {
+			if event.Matches != c.narrow {
+				slog.DebugContext(ctx.Context, "MediaPage: MediaQueryList1: OnChange", "event.Matches", event.Matches)
+
+				ctx.Dispatch(func(ctx app.Context) {
+					c.narrow = event.Matches
+				})
+			}
+		}),
+		htmlelement.AddEventListenerOptions{},
+	)
+}
+
 func (c *blazarMainLayout) ResponsiveWidth(width string) BlazarMainLayout {
 	c.IResponsiveWidth = width
-	if c.matchMedia != nil {
-		c.matchMedia.SetQuery("screen and (max-width: " + c.IResponsiveWidth + ")")
-	}
 	return c
 }
 
@@ -87,16 +105,7 @@ func (c *blazarMainLayout) OnMount(ctx app.Context) {
 		slog.DebugContext(ctx.Context, "MainLayout: OnMount", "responsiveWidth", c.IResponsiveWidth)
 	}
 
-	c.matchMedia = matchmedia.New(ctx, "screen and (max-width: "+c.IResponsiveWidth+")")
-	c.matchMedia.SetOnChange(func(ctx app.Context, value bool) {
-		if debugMainLayout {
-			slog.DebugContext(ctx.Context, "MainLayout: MatchMedia: OnChange", "value", value)
-		}
-
-		ctx.Dispatch(func(ctx app.Context) {
-			c.narrow = value
-		})
-	})
+	c.onUpdateIResponsiveWidth(ctx)
 }
 
 func (c *blazarMainLayout) toggleDrawer() {

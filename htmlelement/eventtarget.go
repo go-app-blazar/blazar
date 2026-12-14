@@ -25,7 +25,7 @@ type AddEventListenerOptions struct {
 	Capture bool
 	Once    bool
 	Passive bool
-	//Signal  // TODO: Support AbortSignal.
+	Signal  AbortSignal
 }
 
 type RemoveEventListenerOptions struct {
