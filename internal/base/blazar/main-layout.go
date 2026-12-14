@@ -4,10 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/go-app-blazar/blazar/htmlelement"
-	"github.com/go-app-blazar/blazar/htmlelement/mediaquery"
-	"github.com/go-app-blazar/blazar/htmlelement/window"
-	"github.com/go-app-blazar/blazar/htmlevent"
+	"github.com/go-app-blazar/blazar/blazarhelper"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -26,10 +23,9 @@ type blazarMainLayout struct {
 	IBody            []app.UI
 	IResponsiveWidth string
 
-	mediaQueryList  mediaquery.MediaQueryList
-	abortController htmlelement.AbortController
-	narrow          bool
-	drawerVisible   bool
+	mediaWatcher  blazarhelper.MediaWatcher
+	narrow        bool
+	drawerVisible bool
 }
 
 var _ app.Mounter = (*blazarMainLayout)(nil)
@@ -40,31 +36,8 @@ func MainLayout() *blazarMainLayout {
 	}
 }
 
-func (c *blazarMainLayout) onUpdateIResponsiveWidth(ctx app.Context) {
-	if c.abortController != nil {
-		c.abortController.Abort()
-		c.abortController = nil
-	}
-
-	abortController := window.AbortController()
-
-	c.mediaQueryList = window.MatchMedia("screen and (max-width: " + c.IResponsiveWidth + ")")
-	c.narrow = c.mediaQueryList.Matches()
-	c.mediaQueryList.AddEventListener(
-		"change",
-		htmlevent.WrapEventListener(func(event htmlevent.MediaQueryListEvent) {
-			if event.Matches != c.narrow {
-				slog.DebugContext(ctx.Context, "MediaPage: MediaQueryList1: OnChange", "event.Matches", event.Matches)
-
-				ctx.Dispatch(func(ctx app.Context) {
-					c.narrow = event.Matches
-				})
-			}
-		}),
-		htmlelement.AddEventListenerOptions{
-			Signal: abortController.Signal(),
-		},
-	)
+func (c *blazarMainLayout) onUpdateIResponsiveWidth() {
+	c.mediaWatcher.MediaQuery("screen and (max-width: " + c.IResponsiveWidth + ")")
 }
 
 func (c *blazarMainLayout) ResponsiveWidth(width string) *blazarMainLayout {
@@ -112,7 +85,9 @@ func (c *blazarMainLayout) OnMount(ctx app.Context) {
 		slog.DebugContext(ctx.Context, "MainLayout: OnMount", "responsiveWidth", c.IResponsiveWidth)
 	}
 
-	c.onUpdateIResponsiveWidth(ctx)
+	c.mediaWatcher = blazarhelper.NewMediaWatcher(ctx, "").
+		Bind(&c.narrow)
+	c.onUpdateIResponsiveWidth()
 }
 
 func (c *blazarMainLayout) toggleDrawer() {

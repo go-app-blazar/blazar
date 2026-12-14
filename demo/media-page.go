@@ -5,9 +5,7 @@ import (
 	"log/slog"
 
 	"github.com/go-app-blazar/blazar/blazar"
-	"github.com/go-app-blazar/blazar/htmlelement"
-	"github.com/go-app-blazar/blazar/htmlelement/mediaquery"
-	"github.com/go-app-blazar/blazar/htmlelement/window"
+	"github.com/go-app-blazar/blazar/blazarhelper"
 	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -15,77 +13,33 @@ import (
 type MediaPage struct {
 	app.Compo
 
-	mediaQuery1      string
-	mediaQueryList1  mediaquery.MediaQueryList
-	abortController1 htmlelement.AbortController
-	result1          bool
+	mediaQuery1   string
+	mediaWatcher1 blazarhelper.MediaWatcher
+	result1       bool
 
-	mediaQuery2      string
-	mediaQueryList2  mediaquery.MediaQueryList
-	abortController2 htmlelement.AbortController
-	result2          bool
+	mediaQuery2   string
+	mediaWatcher2 blazarhelper.MediaWatcher
+	result2       bool
 }
 
 func (c *MediaPage) OnMount(ctx app.Context) {
 	slog.DebugContext(ctx.Context, "MediaPage: OnMount")
 
 	c.mediaQuery1 = "screen and (max-width: 900px)"
-	c.onUpdateMediaQuery1(ctx)
+	c.mediaWatcher1 = blazarhelper.NewMediaWatcher(ctx, c.mediaQuery1).
+		Bind(&c.result1)
 
 	c.mediaQuery2 = "(600px <= width <= 900px)"
-	c.onUpdateMediaQuery2(ctx)
+	c.mediaWatcher2 = blazarhelper.NewMediaWatcher(ctx, c.mediaQuery2).
+		Bind(&c.result2)
 }
 
-func (c *MediaPage) onUpdateMediaQuery1(ctx app.Context) {
-	if c.abortController1 != nil {
-		c.abortController1.Abort()
-		c.abortController1 = nil
-	}
-
-	c.abortController1 = window.AbortController()
-	c.mediaQueryList1 = window.MatchMedia(c.mediaQuery1)
-	c.result1 = c.mediaQueryList1.Matches()
-	c.mediaQueryList1.AddEventListener(
-		"change",
-		htmlevent.WrapEventListener(func(event htmlevent.MediaQueryListEvent) {
-			if event.Matches != c.result1 {
-				slog.DebugContext(ctx.Context, "MediaPage: MediaQueryList1: OnChange", "event.Matches", event.Matches)
-
-				ctx.Dispatch(func(ctx app.Context) {
-					c.result1 = event.Matches
-				})
-			}
-		}),
-		htmlelement.AddEventListenerOptions{
-			Signal: c.abortController1.Signal(),
-		},
-	)
+func (c *MediaPage) onUpdateMediaQuery1() {
+	c.mediaWatcher1.MediaQuery(c.mediaQuery1)
 }
 
-func (c *MediaPage) onUpdateMediaQuery2(ctx app.Context) {
-	if c.abortController2 != nil {
-		c.abortController2.Abort()
-		c.abortController2 = nil
-	}
-
-	c.abortController2 = window.AbortController()
-	c.mediaQueryList2 = window.MatchMedia(c.mediaQuery2)
-	c.result2 = c.mediaQueryList2.Matches()
-	c.mediaQueryList2.AddEventListener(
-		"change",
-		htmlevent.WrapEventListener(func(event htmlevent.MediaQueryListEvent) {
-			if event.Matches != c.result2 {
-				slog.DebugContext(ctx.Context, "MediaPage: MediaQueryList2: OnChange", "event.Matches", event.Matches)
-
-				ctx.Dispatch(func(ctx app.Context) {
-					c.result2 = event.Matches
-				})
-			}
-		}),
-		htmlelement.AddEventListenerOptions{
-			Signal: c.abortController2.Signal(),
-		},
-	)
+func (c *MediaPage) onUpdateMediaQuery2() {
+	c.mediaWatcher2.MediaQuery(c.mediaQuery2)
 }
 
 func (c *MediaPage) OnNav(ctx app.Context) {
@@ -110,14 +64,14 @@ func (c *MediaPage) Render() app.UI {
 						Bind(&c.mediaQuery1).
 						OnChange(func(ctx app.Context, e htmlevent.Event) {
 							slog.DebugContext(ctx.Context, "MediaPage: OnChange", "mediaQuery1", c.mediaQuery1)
-							c.onUpdateMediaQuery1(ctx)
+							c.onUpdateMediaQuery1()
 						}),
 					blazar.Input[string]().
 						Label("Media Query 2").
 						Bind(&c.mediaQuery2).
 						OnChange(func(ctx app.Context, e htmlevent.Event) {
 							slog.DebugContext(ctx.Context, "MediaPage: OnChange", "mediaQuery2", c.mediaQuery2)
-							c.onUpdateMediaQuery2(ctx)
+							c.onUpdateMediaQuery2()
 						}),
 				),
 			app.FieldSet().
