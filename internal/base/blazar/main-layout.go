@@ -5,6 +5,7 @@ import (
 	"log/slog"
 
 	"github.com/go-app-blazar/blazar/blazarhelper"
+	"github.com/go-app-blazar/blazar/htmlelement"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -23,9 +24,8 @@ type blazarMainLayout struct {
 	IBody            []app.UI
 	IResponsiveWidth string
 
-	mediaWatcher  blazarhelper.MediaWatcher
-	narrow        bool
-	drawerVisible bool
+	mediaWatcher blazarhelper.MediaWatcher
+	narrow       bool
 }
 
 var _ app.Mounter = (*blazarMainLayout)(nil)
@@ -94,8 +94,20 @@ func (c *blazarMainLayout) toggleDrawer() {
 	if debugMainLayout {
 		slog.DebugContext(context.TODO(), "MainLayout: toggleDrawer")
 	}
+	slog.InfoContext(context.TODO(), "MainLayout: toggleDrawer")
 
-	c.drawerVisible = !c.drawerVisible
+	thisElement := htmlelement.MustWrapAs[htmlelement.Element](c.JSValue())
+	popoverElement := thisElement.QuerySelector("[popover][data-popover-name='main-layout-drawer']").(htmlelement.HTMLElement)
+	if popoverElement == nil {
+		return
+	}
+
+	slog.InfoContext(context.TODO(), "MainLayout: toggleDrawer", "open", popoverElement.Matches(":popover-open"))
+	app.Window().Get("console").Call("log", popoverElement.JSValue())
+
+	popoverElement.TogglePopover(htmlelement.TogglePopoverOptions{
+		Source: thisElement.JSValue(),
+	})
 }
 
 func (c *blazarMainLayout) Render() app.UI {
@@ -104,21 +116,11 @@ func (c *blazarMainLayout) Render() app.UI {
 	}
 
 	iconVisible := false
-	drawerVisibleClass := ""
-	drawerFloatClass := ""
 	if len(c.IDrawerBody) > 0 {
-		drawerVisibleClass = "visible"
-
 		if c.narrow {
 			iconVisible = true
-			drawerFloatClass = "blazar-main-layout__drawer--float"
-			drawerVisibleClass = ""
-			if c.drawerVisible {
-				drawerVisibleClass = "visible"
-			}
 		}
 	}
-	slog.DebugContext(context.TODO(), "MainLayout: Render", "drawerVisibleClass", drawerVisibleClass, "drawerFloatClass", drawerFloatClass)
 
 	var finalElement app.UI
 	finalElement = app.Div().
@@ -141,7 +143,8 @@ func (c *blazarMainLayout) Render() app.UI {
 				Body(
 					app.If(len(c.IDrawerBody) > 0, func() app.UI {
 						div := app.Div().
-							Class("blazar-main-layout__drawer", drawerVisibleClass, drawerFloatClass).
+							Class("blazar-main-layout__drawer").
+							DataSet("popover-name", "main-layout-drawer").
 							Body(c.IDrawerBody...)
 						if c.narrow {
 							div.Attr("popover", "auto")

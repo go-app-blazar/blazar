@@ -37,6 +37,11 @@ func (e *ElementImplementation) Closest(selector string) Element {
 	return MustWrapAs[Element](result)
 }
 
+// The matches() method of the Element interface tests whether the element would be selected by the specified CSS selector.
+func (e *ElementImplementation) Matches(selector string) bool {
+	return e.rawValue.Call("matches", selector).Bool()
+}
+
 // The querySelector() method of the Element interface returns the first element that is a descendant of the element on which it is invoked that matches the specified group of selectors.
 func (e *ElementImplementation) QuerySelector(selector string) Element {
 	result := e.rawValue.Call("querySelector", selector)
