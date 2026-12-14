@@ -70,7 +70,9 @@ func (c *mediaWatcherImplementation) Bind(bindValue *bool) MediaWatcher {
 	}
 
 	c.bindValue = bindValue
-	c.setValue(c.mediaQueryList.Matches())
+	if c.mediaQueryList != nil {
+		c.setValue(c.mediaQueryList.Matches())
+	}
 
 	return c
 }
