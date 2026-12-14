@@ -12,7 +12,6 @@ import (
 	"github.com/go-app-blazar/blazar/blazar"
 	"github.com/go-app-blazar/blazar/blazarapp"
 	"github.com/go-app-blazar/blazar/demo"
-	"github.com/go-app-blazar/blazar/matchmedia"
 	"github.com/go-app-blazar/blazar/plugin/fontawesome"
 	"github.com/go-app-blazar/blazar/plugin/heroicons"
 	"github.com/go-app-blazar/blazar/plugin/lucide"
@@ -80,7 +79,6 @@ func main() {
 		)))
 	}
 
-	matchmedia.Debug(true)
 	blazar.DebugMainLayout(true)
 	router.Debug(true)
 

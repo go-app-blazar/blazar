@@ -15,6 +15,4 @@ type Node interface {
 	EventTarget
 }
 
-type node struct {
-	eventTarget
-}
+var _ EventTarget = (Node)(nil)

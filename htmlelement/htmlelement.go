@@ -18,47 +18,9 @@ type HTMLElement interface {
 	TogglePopover(TogglePopoverOptions)
 }
 
-type htmlElement struct {
-	element
-}
-
-func (h *htmlElement) Dataset() DOMStringMap {
-	return MustDOMStringMap(h.rawValue.Get("dataset"))
-}
-
-func (h *htmlElement) Blur() {
-	h.rawValue.Call("blur")
-}
-
-func (h *htmlElement) Click() {
-	h.rawValue.Call("click")
-}
-
-func (h *htmlElement) Focus() {
-	h.rawValue.Call("focus")
-}
-
-func (h *htmlElement) HidePopover() {
-	h.rawValue.Call("hidePopover")
-}
-
-func (h *htmlElement) ShowPopover() {
-	h.rawValue.Call("showPopover")
-}
+var _ Element = (HTMLElement)(nil)
 
 type TogglePopoverOptions struct {
 	Force  *bool
 	Source app.Wrapper
-}
-
-func (h *htmlElement) TogglePopover(options TogglePopoverOptions) {
-	jsOptions := app.ValueOf(map[string]any{})
-	if options.Force != nil {
-		jsOptions.Set("force", *options.Force)
-	}
-	if options.Source != nil {
-		jsOptions.Set("source", options.Source)
-	}
-
-	h.rawValue.Call("togglePopover", jsOptions)
 }

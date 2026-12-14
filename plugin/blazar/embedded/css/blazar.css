@@ -100,6 +100,15 @@ body {
 
 	.blazar-app-bar__headline {
 		font-weight: bold;
+
+		a {
+			text-decoration: none;
+			color: inherit;
+		}
+
+		a:hover {
+			color: color-mix(in srgb, currentColor 90%, transparent);
+		}
 	}
 
 	.blazar-app-bar__headline-text {}
