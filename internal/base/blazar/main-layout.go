@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/go-app-blazar/blazar/matchmedia"
+	"github.com/go-app-blazar/blazar/blazarhelper"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -23,7 +23,7 @@ type blazarMainLayout struct {
 	IBody            []app.UI
 	IResponsiveWidth string
 
-	matchMedia    *matchmedia.MatchMedia
+	mediaWatcher  blazarhelper.MediaWatcher
 	narrow        bool
 	drawerVisible bool
 }
@@ -36,11 +36,12 @@ func MainLayout() *blazarMainLayout {
 	}
 }
 
+func (c *blazarMainLayout) onUpdateIResponsiveWidth() {
+	c.mediaWatcher.MediaQuery("screen and (max-width: " + c.IResponsiveWidth + ")")
+}
+
 func (c *blazarMainLayout) ResponsiveWidth(width string) *blazarMainLayout {
 	c.IResponsiveWidth = width
-	if c.matchMedia != nil {
-		c.matchMedia.SetQuery("screen and (max-width: " + c.IResponsiveWidth + ")")
-	}
 	return c
 }
 
@@ -84,16 +85,9 @@ func (c *blazarMainLayout) OnMount(ctx app.Context) {
 		slog.DebugContext(ctx.Context, "MainLayout: OnMount", "responsiveWidth", c.IResponsiveWidth)
 	}
 
-	c.matchMedia = matchmedia.New(ctx, "screen and (max-width: "+c.IResponsiveWidth+")")
-	c.matchMedia.SetOnChange(func(ctx app.Context, value bool) {
-		if debugMainLayout {
-			slog.DebugContext(ctx.Context, "MainLayout: MatchMedia: OnChange", "value", value)
-		}
-
-		ctx.Dispatch(func(ctx app.Context) {
-			c.narrow = value
-		})
-	})
+	c.mediaWatcher = blazarhelper.NewMediaWatcher(ctx, "").
+		Bind(&c.narrow)
+	c.onUpdateIResponsiveWidth()
 }
 
 func (c *blazarMainLayout) toggleDrawer() {
