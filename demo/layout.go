@@ -48,6 +48,9 @@ func (c *Layout) Render() app.UI {
 						Label("Input").
 						To("/input"),
 					blazar.Item().
+						Label("Layout").
+						To("/layout"),
+					blazar.Item().
 						Label("Media").
 						To("/media"),
 					blazar.Item().

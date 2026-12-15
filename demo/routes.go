@@ -68,6 +68,20 @@ func Routes() []router.Route {
 					},
 				},
 				{
+					Path: "/layout",
+					Layout: func() router.Layout {
+						return &SubLayout{}
+					},
+					Children: []router.Route{
+						{
+							Path: "/",
+							Component: func() app.Composer {
+								return &IndexPage{}
+							},
+						},
+					},
+				},
+				{
 					Path: "/media",
 					Component: func() app.Composer {
 						return &MediaPage{}
