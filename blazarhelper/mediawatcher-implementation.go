@@ -81,3 +81,14 @@ func (c *mediaWatcherImplementation) OnChange(onChange func(ctx app.Context, val
 	c.onChange = onChange
 	return c
 }
+
+func (c *mediaWatcherImplementation) Remove() {
+	if c.abortController != nil {
+		c.abortController.Abort()
+		c.abortController = nil
+	}
+
+	c.mediaQueryList = nil
+	c.bindValue = nil
+	c.onChange = nil
+}

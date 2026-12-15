@@ -8,6 +8,8 @@ import (
 	"log/slog"
 
 	"github.com/go-app-blazar/blazar/blazarhelper"
+	"github.com/go-app-blazar/blazar/htmlelement"
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -26,12 +28,12 @@ type blazarMainLayout struct {
 	IBody            []app.UI
 	IResponsiveWidth string
 
-	mediaWatcher  blazarhelper.MediaWatcher
-	narrow        bool
-	drawerVisible bool
+	mediaWatcher blazarhelper.MediaWatcher
+	narrow       bool
 }
 
 var _ app.Mounter = (*blazarMainLayout)(nil)
+var _ app.Dismounter = (*blazarMainLayout)(nil)
 
 func MainLayout() BlazarMainLayout {
 	return &blazarMainLayout{
@@ -93,12 +95,32 @@ func (c *blazarMainLayout) OnMount(ctx app.Context) {
 	c.onUpdateIResponsiveWidth()
 }
 
+func (c *blazarMainLayout) OnDismount() {
+	if debugMainLayout {
+		slog.DebugContext(context.TODO(), "MainLayout: OnDismount")
+	}
+
+	c.mediaWatcher.Remove()
+}
+
 func (c *blazarMainLayout) toggleDrawer() {
 	if debugMainLayout {
 		slog.DebugContext(context.TODO(), "MainLayout: toggleDrawer")
 	}
 
-	c.drawerVisible = !c.drawerVisible
+	thisElement := htmlelement.MustWrapAs[htmlelement.Element](c.JSValue())
+	popoverElement := thisElement.QuerySelector("[popover][data-popover-name='main-layout-drawer']").(htmlelement.HTMLElement)
+	if popoverElement == nil {
+		return
+	}
+
+	if debugMainLayout {
+		slog.InfoContext(context.TODO(), "MainLayout: toggleDrawer", "open", popoverElement.Matches(":popover-open"))
+	}
+
+	popoverElement.TogglePopover(htmlelement.TogglePopoverOptions{
+		Source: thisElement.JSValue(),
+	})
 }
 
 func (c *blazarMainLayout) Render() app.UI {
@@ -107,16 +129,9 @@ func (c *blazarMainLayout) Render() app.UI {
 	}
 
 	iconVisible := false
-	drawerVisibleClass := ""
 	if len(c.IDrawerBody) > 0 {
-		drawerVisibleClass = "visible"
-
 		if c.narrow {
 			iconVisible = true
-			drawerVisibleClass = ""
-			if c.drawerVisible {
-				drawerVisibleClass = "visible"
-			}
 		}
 	}
 
@@ -139,10 +154,29 @@ func (c *blazarMainLayout) Render() app.UI {
 			app.Div().
 				Class("blazar-main-layout__body").
 				Body(
-					app.If(len(c.IDrawerBody) > 0, func() app.UI {
-						return app.Div().
-							Class("blazar-main-layout__drawer", drawerVisibleClass).
+					app.IfSlice(len(c.IDrawerBody) > 0, func() []app.UI {
+						div := app.Div().
+							Class("blazar-main-layout__drawer").
+							DataSet("popover-name", "main-layout-drawer").
 							Body(c.IDrawerBody...)
+						if c.narrow {
+							div.Attr("popover", "auto")
+							div.OnClick(htmlevent.WrapEventAs(func(ctx app.Context, event htmlevent.MouseEvent) {
+								slog.InfoContext(ctx, "MainLayout: Drawer clicked")
+								c.toggleDrawer()
+							}))
+						}
+
+						elements := []app.UI{
+							// The drawer itself.
+							div,
+							// The shield that covers the content when the drawer is open.
+							// Note: This MUST be present in order to prevent go-app from destroying and recreating all of the subsequent elements.
+							app.Div().
+								Class("blazar-main-layout__drawer-shield"),
+						}
+
+						return elements
 					}),
 					app.Div().
 						Class("blazar-main-layout__content").

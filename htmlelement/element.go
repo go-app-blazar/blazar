@@ -16,6 +16,7 @@ type Element interface {
 	ClassList() DOMTokenList
 	ClassName() string
 	Closest(selector string) Element
+	Matches(selector string) bool
 	QuerySelector(selector string) Element
 	QuerySelectorAll(selector string) []Element
 }

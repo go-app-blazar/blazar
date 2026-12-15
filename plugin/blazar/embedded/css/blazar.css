@@ -32,6 +32,18 @@ body {
 	margin: 0;
 }
 
+/* Lock the background page when any popover is open */
+body:has([popover]:popover-open) {
+	overflow: hidden;
+	scrollbar-gutter: stable;
+	/* Prevents layout shift when scrollbar disappears */
+}
+
+/* Prevent scroll chaining if the popover itself has scrollable content */
+[popover] {
+	overscroll-behavior: contain;
+}
+
 @function --contrast-color(--bg-color, --threshold: 0.8, --light-tweak: #ffffff, --dark-tweak: #111111) {
 
 	/*
@@ -516,11 +528,37 @@ a.blazar-item {
 	}
 
 	.blazar-main-layout__drawer {
+		&[popover] {
+			z-index: 1000;
+
+			margin: unset;
+			margin: initial;
+			box-shadow: 0px 0px 20px 12px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+			border: 0;
+
+			position-anchor: --blazar-main-layout-drawer-anchor;
+			top: anchor(top);
+			min-height: anchor-size(height);
+
+			&::backdrop {
+				position: fixed;
+				inset: 0;
+				pointer-events: auto;
+				background-color: rgb(0 0 0 / 40%);
+			}
+		}
+	}
+
+	.blazar-main-layout__drawer-shield {
 		display: none;
 	}
 
-	.blazar-main-layout__drawer.visible {
+	.blazar-main-layout__drawer:popover-open+.blazar-main-layout__drawer-shield {
 		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 999;
+		pointer-events: auto;
 	}
 
 	.blazar-main-layout__header {
@@ -534,6 +572,8 @@ a.blazar-item {
 		justify-content: flex-start;
 		max-width: 100%;
 		overflow-x: auto;
+
+		anchor-name: --blazar-main-layout-drawer-anchor;
 	}
 
 	.blazar-main-layout__drawer {
@@ -636,13 +676,6 @@ a.blazar-item {
 			transition: opacity 0.5s ease, visibility 0s linear 0s;
 		}
 	}
-
-	.blazar-statusbar {
-		.blazar-button {
-			--blazar-button-margin: 0;
-			--blazar-button-padding: 0;
-		}
-	}
 }
 
 
@@ -672,6 +705,11 @@ a.blazar-item {
 	.blazar-statusbar__text {}
 
 	.blazar-statusbar__action {}
+
+	.blazar-button {
+		--blazar-button-margin: 0;
+		--blazar-button-padding: 0;
+	}
 }
 
 .blazar-table {

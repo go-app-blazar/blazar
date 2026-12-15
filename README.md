@@ -60,8 +60,8 @@ Embed `mix.MixHTML` if your component needs to accept standard HTML attributes (
 In your `Render` function, be sure to call `c.MixHTML.Wrap(element)` on whatever `app.UI` element your component ultimately creates.
 This will register the HTML properties appropriately.
 
-### `mix.MixRouterViewComponent`
-Embed `mix.MixRouterviewComponent` if your component needs to implement `router.RouterViewInterface`.
+### `mix.MixLayoutComponent`
+Embed `mix.MixLayoutComponent` if your component needs to implement `router.Layout`.
 
 ## Usage
 

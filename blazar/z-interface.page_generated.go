@@ -54,7 +54,7 @@ type BlazarPage interface {
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarPage
 
-	Body(components ...app.UI) BlazarPage
+	Body(body ...app.UI) BlazarPage
 
 	Render() app.UI
 }

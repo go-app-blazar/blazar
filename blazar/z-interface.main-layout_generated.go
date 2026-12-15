@@ -62,6 +62,8 @@ type BlazarMainLayout interface {
 
 	HeadlineText(text string) BlazarMainLayout
 
+	OnDismount()
+
 	OnMount(ctx app.Context)
 
 	Render() app.UI

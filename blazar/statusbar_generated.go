@@ -60,6 +60,11 @@ func (c *blazarStatusBar) Neutral() BlazarStatusBar {
 	return c
 }
 
+func (c *blazarStatusBar) Status(status *bool) BlazarStatusBar {
+	c.IGood = status
+	return c
+}
+
 func (c *blazarStatusBar) Render() app.UI {
 	goodClass := ""
 	goodIcon := tabler.IconOutlineInfoCircle

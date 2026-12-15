@@ -64,5 +64,7 @@ type BlazarStatusBar interface {
 
 	Render() app.UI
 
+	Status(status *bool) BlazarStatusBar
+
 	Text(text string) BlazarStatusBar
 }
