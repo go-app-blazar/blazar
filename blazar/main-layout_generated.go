@@ -100,7 +100,9 @@ func (c *blazarMainLayout) OnDismount() {
 		slog.DebugContext(context.TODO(), "MainLayout: OnDismount")
 	}
 
-	c.mediaWatcher.Remove()
+	if c.mediaWatcher != nil {
+		c.mediaWatcher.Remove()
+	}
 }
 
 func (c *blazarMainLayout) toggleDrawer() {

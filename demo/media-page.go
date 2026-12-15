@@ -41,8 +41,12 @@ func (c *MediaPage) OnMount(ctx app.Context) {
 func (c *MediaPage) OnDismount() {
 	slog.DebugContext(context.TODO(), "MediaPage: OnDismount")
 
-	c.mediaWatcher1.Remove()
-	c.mediaWatcher2.Remove()
+	if c.mediaWatcher1 != nil {
+		c.mediaWatcher1.Remove()
+	}
+	if c.mediaWatcher2 != nil {
+		c.mediaWatcher2.Remove()
+	}
 }
 
 func (c *MediaPage) onUpdateMediaQuery1() {
