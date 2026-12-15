@@ -537,23 +537,31 @@ a.blazar-item {
 			border: 0;
 
 			position-anchor: --blazar-main-layout-drawer-anchor;
-			top: anchor(bottom);
-		}
+			top: anchor(top);
+			min-height: anchor-size(height);
 
-		&[popover]::backdrop {
-			background-color: rgb(0 0 0 / 40%);
+			&::backdrop {
+				position: fixed;
+				inset: 0;
+				pointer-events: auto;
+				background-color: rgb(0 0 0 / 40%);
+			}
 		}
 	}
 
-	.blazar-main-layout__drawer.blazar-main-layout__drawer--float {
-		position: absolute;
-		background-color: white;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+	.blazar-main-layout__drawer-shield {
+		display: none;
+	}
+
+	.blazar-main-layout__drawer:popover-open+.blazar-main-layout__drawer-shield {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 999;
+		pointer-events: auto;
 	}
 
 	.blazar-main-layout__header {
-		anchor-name: --blazar-main-layout-drawer-anchor;
-
 		@media print {
 			display: none !important;
 		}
@@ -564,6 +572,8 @@ a.blazar-item {
 		justify-content: flex-start;
 		max-width: 100%;
 		overflow-x: auto;
+
+		anchor-name: --blazar-main-layout-drawer-anchor;
 	}
 
 	.blazar-main-layout__drawer {

@@ -2,6 +2,7 @@ package demo
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 
 	"github.com/go-app-blazar/blazar/blazar"
@@ -22,6 +23,9 @@ type MediaPage struct {
 	result2       bool
 }
 
+var _ app.Mounter = (*MediaPage)(nil)
+var _ app.Dismounter = (*MediaPage)(nil)
+
 func (c *MediaPage) OnMount(ctx app.Context) {
 	slog.DebugContext(ctx.Context, "MediaPage: OnMount")
 
@@ -34,11 +38,20 @@ func (c *MediaPage) OnMount(ctx app.Context) {
 		Bind(&c.result2)
 }
 
+func (c *MediaPage) OnDismount() {
+	slog.DebugContext(context.TODO(), "MediaPage: OnDismount")
+
+	c.mediaWatcher1.Remove()
+	c.mediaWatcher2.Remove()
+}
+
 func (c *MediaPage) onUpdateMediaQuery1() {
+	slog.DebugContext(context.TODO(), "MediaPage: onUpdateMediaQuery1", "mediaQuery1", c.mediaQuery1)
 	c.mediaWatcher1.MediaQuery(c.mediaQuery1)
 }
 
 func (c *MediaPage) onUpdateMediaQuery2() {
+	slog.DebugContext(context.TODO(), "MediaPage: onUpdateMediaQuery2", "mediaQuery2", c.mediaQuery2)
 	c.mediaWatcher2.MediaQuery(c.mediaQuery2)
 }
 
@@ -78,9 +91,9 @@ func (c *MediaPage) Render() app.UI {
 				Body(
 					app.Legend().Text("Result"),
 					app.Div().Text("Media Query 1"),
-					app.Pre().Text(c.result1),
+					blazar.StatusBar().Status(&c.result1).Text(fmt.Sprintf("%t", c.result1)),
 					app.Div().Text("Media Query 2"),
-					app.Pre().Text(c.result2),
+					blazar.StatusBar().Status(&c.result2).Text(fmt.Sprintf("%t", c.result2)),
 				),
 		)
 }

@@ -8,10 +8,10 @@ import (
 
 type Layout struct {
 	app.Compo
-	router.RouterViewComponent
+	router.LayoutComponent
 }
 
-var _ router.RouterViewInterface = (*Layout)(nil)
+var _ router.Layout = (*Layout)(nil)
 
 func (c *Layout) Render() app.UI {
 	return blazar.MainLayout().
@@ -67,5 +67,5 @@ func (c *Layout) Render() app.UI {
 						To("/table"),
 				),
 		).
-		Body(c.RouterView())
+		Body(c.LayoutView())
 }

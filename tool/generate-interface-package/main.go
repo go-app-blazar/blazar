@@ -163,8 +163,8 @@ func main() {
 				if fieldExprToString(field.Type) == "mix.MixComposer" {
 					structInterfaces[typeName] = append(structInterfaces[typeName], "app.Composer")
 				}
-				if fieldExprToString(field.Type) == "mix.MixRouterViewComponent" {
-					structInterfaces[typeName] = append(structInterfaces[typeName], "router.RouterViewInterface")
+				if fieldExprToString(field.Type) == "mix.MixLayoutComponent" {
+					structInterfaces[typeName] = append(structInterfaces[typeName], "router.LayoutInterface")
 					structImports[typeName] = append(structImports[typeName], "github.com/go-app-blazar/router")
 				}
 			}
