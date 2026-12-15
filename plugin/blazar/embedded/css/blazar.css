@@ -676,13 +676,6 @@ a.blazar-item {
 			transition: opacity 0.5s ease, visibility 0s linear 0s;
 		}
 	}
-
-	.blazar-statusbar {
-		.blazar-button {
-			--blazar-button-margin: 0;
-			--blazar-button-padding: 0;
-		}
-	}
 }
 
 
@@ -712,6 +705,11 @@ a.blazar-item {
 	.blazar-statusbar__text {}
 
 	.blazar-statusbar__action {}
+
+	.blazar-button {
+		--blazar-button-margin: 0;
+		--blazar-button-padding: 0;
+	}
 }
 
 .blazar-table {

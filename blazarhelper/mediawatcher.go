@@ -1,6 +1,8 @@
 package blazarhelper
 
-import "github.com/maxence-charriere/go-app/v11/pkg/app"
+import (
+	"github.com/maxence-charriere/go-app/v11/pkg/app"
+)
 
 // MediaWatcher is a helper to watch a media query and notify when the result changes.
 type MediaWatcher interface {
@@ -31,6 +33,5 @@ func NewMediaWatcher(ctx app.Context, mediaQuery string) MediaWatcher {
 	}
 
 	m.MediaQuery(mediaQuery)
-
 	return m
 }

@@ -33,6 +33,7 @@ type blazarMainLayout struct {
 }
 
 var _ app.Mounter = (*blazarMainLayout)(nil)
+var _ app.Dismounter = (*blazarMainLayout)(nil)
 
 func MainLayout() BlazarMainLayout {
 	return &blazarMainLayout{
@@ -92,6 +93,14 @@ func (c *blazarMainLayout) OnMount(ctx app.Context) {
 	c.mediaWatcher = blazarhelper.NewMediaWatcher(ctx, "").
 		Bind(&c.narrow)
 	c.onUpdateIResponsiveWidth()
+}
+
+func (c *blazarMainLayout) OnDismount() {
+	if debugMainLayout {
+		slog.DebugContext(context.TODO(), "MainLayout: OnDismount")
+	}
+
+	c.mediaWatcher.Remove()
 }
 
 func (c *blazarMainLayout) toggleDrawer() {
