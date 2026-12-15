@@ -43,9 +43,11 @@ func (c *MediaPage) OnDismount() {
 
 	if c.mediaWatcher1 != nil {
 		c.mediaWatcher1.Remove()
+		c.mediaWatcher1 = nil
 	}
 	if c.mediaWatcher2 != nil {
 		c.mediaWatcher2.Remove()
+		c.mediaWatcher2 = nil
 	}
 }
 

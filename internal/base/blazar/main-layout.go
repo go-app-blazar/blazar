@@ -99,6 +99,7 @@ func (c *blazarMainLayout) OnDismount() {
 
 	if c.mediaWatcher != nil {
 		c.mediaWatcher.Remove()
+		c.mediaWatcher = nil
 	}
 }
 
