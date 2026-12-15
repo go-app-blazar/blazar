@@ -111,8 +111,9 @@ func (c *blazarMainLayout) toggleDrawer() {
 		return
 	}
 
-	slog.InfoContext(context.TODO(), "MainLayout: toggleDrawer", "open", popoverElement.Matches(":popover-open"))
-	app.Window().Get("console").Call("log", popoverElement.JSValue())
+	if debugMainLayout {
+		slog.InfoContext(context.TODO(), "MainLayout: toggleDrawer", "open", popoverElement.Matches(":popover-open"))
+	}
 
 	popoverElement.TogglePopover(htmlelement.TogglePopoverOptions{
 		Source: thisElement.JSValue(),
