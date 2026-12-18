@@ -32,18 +32,6 @@ body {
 	margin: 0;
 }
 
-/* Lock the background page when any popover is open */
-body:has([popover]:popover-open) {
-	overflow: hidden;
-	scrollbar-gutter: stable;
-	/* Prevents layout shift when scrollbar disappears */
-}
-
-/* Prevent scroll chaining if the popover itself has scrollable content */
-[popover] {
-	overscroll-behavior: contain;
-}
-
 @function --contrast-color(--bg-color, --threshold: 0.8, --light-tweak: #ffffff, --dark-tweak: #111111) {
 
 	/*
@@ -540,11 +528,17 @@ a.blazar-item {
 			top: anchor(top);
 			min-height: anchor-size(height);
 
+			overflow: auto;
+			overscroll-behavior: contain;
+
 			&::backdrop {
 				position: fixed;
 				inset: 0;
 				pointer-events: auto;
 				background-color: rgb(0 0 0 / 40%);
+
+				overflow: hidden;
+				overscroll-behavior: contain;
 			}
 		}
 	}
@@ -757,36 +751,53 @@ a.blazar-item {
 		/* Removes space between cell borders */
 		font-size: 0.9em;
 		width: 100%;
-	}
 
-	table thead tr {
-		background-color: var(--blazar-theme-secondary);
-		color: var(--blazar-theme-on-secondary);
-		text-align: left;
-	}
+		th,
+		td {
+			padding-top: 0.5em;
+			padding-bottom: 0.5em;
+			padding-left: 1em;
+			padding-right: 1em;
+		}
 
-	table th,
-	table td {
-		padding-top: 0.5em;
-		padding-bottom: 0.5em;
-		padding-left: 1em;
-		padding-right: 1em;
-	}
+		thead {
+			tr {
+				text-align: left;
 
-	table tbody tr {
-		border-bottom: 1px solid #dddddd;
-	}
+				border-bottom: 2px solid #dddddd;
+			}
 
-	table tbody tr:nth-of-type(even) {
-		background-color: #f7f7f7;
-		/* Zebra-striping for easier scanning */
-	}
+			th {
+				position: relative;
+			}
 
-	table tbody tr:last-of-type {}
+			th+th::before {
+				content: "";
+				position: absolute;
+				left: 0;
+				top: 25%;
+				height: 50%;
+				border-left: 1px solid #ccc;
+			}
+		}
 
-	table tbody tr:hover {
-		background-color: #f1f1f1;
-		/* Visual cue when interacting with rows */
+		tbody {
+			tr {
+				border-bottom: 1px solid #dddddd;
+			}
+
+			tr:hover {
+				background-color: #f1f1f1;
+				/* Visual cue when interacting with rows */
+			}
+
+			tr:nth-of-type(even) {
+				background-color: #f7f7f7;
+				/* Zebra-striping for easier scanning */
+			}
+
+			tr:last-of-type {}
+		}
 	}
 
 	.blazar-table__empty-message {

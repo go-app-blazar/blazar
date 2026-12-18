@@ -338,7 +338,33 @@ func (c *blazarTable[T]) OnUpdate(ctx app.Context) {
 		}
 
 		thisElement := htmlelement.MustWrapAs[htmlelement.Element](ctx.JSSrc())
-		blazarInputCheckboxes := thisElement.QuerySelectorAll("td.blazar-table__row-checkbox .blazar-input")
+
+		if c.IInteractive {
+			blazarInputCheckbox := thisElement.QuerySelector("thead th.blazar-table__row-checkbox .blazar-input input[type='checkbox']")
+			if blazarInputCheckbox != nil {
+				if len(c.selectedRowIDs) == 0 {
+					if debugTable {
+						slog.DebugContext(ctx.Context, "blazarTable: OnUpdate: Defer: Nothing is selected.", "self", fmt.Sprintf("%p", c))
+						blazarInputCheckbox.JSValue().Set("indeterminate", false)
+						blazarInputCheckbox.JSValue().Set("checked", false)
+					}
+				} else if len(c.selectedRowIDs) == len(c.rowIDs) {
+					if debugTable {
+						slog.DebugContext(ctx.Context, "blazarTable: OnUpdate: Defer: Everything is selected.", "self", fmt.Sprintf("%p", c))
+						blazarInputCheckbox.JSValue().Set("indeterminate", false)
+						blazarInputCheckbox.JSValue().Set("checked", true)
+					}
+				} else {
+					if debugTable {
+						slog.DebugContext(ctx.Context, "blazarTable: OnUpdate: Defer: Some rows are selected.", "self", fmt.Sprintf("%p", c))
+						blazarInputCheckbox.JSValue().Set("checked", false)
+						blazarInputCheckbox.JSValue().Set("indeterminate", true)
+					}
+				}
+			}
+		}
+
+		blazarInputCheckboxes := thisElement.QuerySelectorAll("tbody td.blazar-table__row-checkbox .blazar-input")
 		if debugTable {
 			slog.DebugContext(ctx.Context, "blazarTable: OnUpdate", "self", fmt.Sprintf("%p", c), "blazarInputCheckboxes", len(blazarInputCheckboxes), "selectedRowIDs", c.selectedRowIDs)
 		}
@@ -540,7 +566,7 @@ func (c *blazarTable[T]) Render() app.UI {
 
 	var finalElement app.UI
 	finalElement = app.Div().
-		Class("blazar-table", "blazar-mixin-dropshadow").
+		Class("blazar-table").
 		Body(
 			app.If(c.ILabel != "" || len(tableMenuItems) > 0, func() app.UI {
 				return app.Div().
