@@ -1,17 +1,15 @@
 package blazarapp
 
 import (
+	"context"
 	"log/slog"
-	"net"
 	"net/http"
-	"net/http/httputil"
 	"os"
 	"strings"
 
 	"github.com/go-app-blazar/blazar/blazarplugin"
 	"github.com/go-app-blazar/router"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
-	"github.com/tekkamanendless/httprequest"
 )
 
 // App is a wrapper around go-app app.Handler that provides a way to add plugins and handle requests.
@@ -144,6 +142,18 @@ func NewApp(config Config) *App {
 	if config.Image == "" {
 		config.Image = "/web/blazar/logo.png"
 	}
+
+	mux := http.NewServeMux()
+	resourceResolver := &ResourceResolver{
+		mux: mux,
+	}
+	if config.Resources == nil {
+		localDir := app.LocalDir("")
+		if h, ok := localDir.(http.Handler); ok {
+			mux.Handle("/web/", h)
+		}
+	}
+
 	a := &App{
 		appHandler: &app.Handler{
 			Name:               config.Name,
@@ -171,11 +181,11 @@ func NewApp(config Config) *App {
 			InternalURLs:       config.InternalURLs,
 			Preconnect:         config.Preconnect,
 			ProxyResources:     config.ProxyResources,
-			Resources:          config.Resources,
+			Resources:          resourceResolver,
 			StartURL:           config.StartURL,
 			Version:            config.Version,
 		},
-		mux: http.NewServeMux(),
+		mux: mux,
 	}
 
 	// Automatically add all BLAZAR_* environment variables to the app handler.
@@ -196,49 +206,6 @@ func NewApp(config Config) *App {
 		}
 	}
 
-	a.mux.Handle("/", a.appHandler)
-	// Disable the service worker by replacing it with an empty one.
-	a.mux.HandleFunc("/app-worker.js", func(w http.ResponseWriter, r *http.Request) {
-		serviceWorker := true
-
-		slog.InfoContext(r.Context(), "Auto disable service worker", "disableServiceWorker", a.disableServiceWorker, "autoDisableServiceWorker", a.autoDisableServiceWorker)
-
-		if a.disableServiceWorker {
-			// If the service worker is explicitly disabled, then don't use a service worker.
-			serviceWorker = false
-		} else if a.autoDisableServiceWorker {
-			slog.InfoContext(r.Context(), "Auto disable service worker.", "proto", httprequest.Proto(r), "host", httprequest.Host(r))
-			requestContents, _ := httputil.DumpRequest(r, false)
-			slog.InfoContext(r.Context(), "Request contents", "requestContents", string(requestContents))
-
-			nonLocal := false
-			ips, _ := net.LookupIP(httprequest.Host(r))
-			slog.InfoContext(r.Context(), "IPs", "ips", ips)
-			for _, ip := range ips {
-				if ip.IsLoopback() {
-					continue
-				}
-				nonLocal = true
-				break
-			}
-
-			// If the request is over HTTP (not HTTPS), then don't use a service worker.
-			if httprequest.Proto(r) == "http" && !nonLocal {
-				serviceWorker = false
-			}
-		}
-
-		if !serviceWorker {
-			slog.InfoContext(r.Context(), "Serving an empty service worker.")
-			w.Header().Set("Content-Type", "application/javascript")
-			w.Write([]byte(""))
-			return
-		}
-
-		slog.InfoContext(r.Context(), "Serving a real service worker.")
-		a.appHandler.ServeHTTP(w, r)
-	})
-
 	return a
 }
 
@@ -254,7 +221,7 @@ func (a *App) HandleFunc(path string, handler func(http.ResponseWriter, *http.Re
 
 // ServeHTTP serves the app.
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	a.mux.ServeHTTP(w, r)
+	a.appHandler.ServeHTTP(w, r)
 }
 
 // AddPlugin adds a new plugin to the app.
@@ -269,12 +236,40 @@ func (a *App) AddPlugin(plugins ...blazarplugin.Plugin) {
 // DisableServiceWorker disables the service worker.
 func (a *App) DisableServiceWorker(disable bool) {
 	a.disableServiceWorker = disable
+
+	a.updateServiceWorkerTemplate()
 }
 
 // AutoDisableServiceWorker automatically disables the service worker based on the request.
 // If the request is over HTTP and using a loopback address, then the service worker will be disabled.
 func (a *App) AutoDisableServiceWorker(disable bool) {
 	a.autoDisableServiceWorker = disable
+
+	a.updateServiceWorkerTemplate()
+}
+
+func (a *App) updateServiceWorkerTemplate() {
+	if a.disableServiceWorker {
+		slog.DebugContext(context.TODO(), "Service worker disabled.")
+		a.appHandler.ServiceWorkerTemplate = "// Blazar service worker disabled.\n"
+	} else if a.autoDisableServiceWorker {
+		slog.DebugContext(context.TODO(), "Service worker auto-disable mode enabled.")
+		a.appHandler.ServiceWorkerTemplate = "" +
+			"// Blazar service worker (auto disable mode).\n" +
+			"console.debug('Blazar: self.location.href:', self.location.href);\n" +
+			"console.debug('Blazar: self.origin:', self.origin);\n" +
+			"console.debug('Blazar: self.registration:', self.registration);\n" +
+			"\n" +
+			"if (self.origin.startsWith('http://localhost')) {\n" +
+			"console.log('Blazar: localhost detected, disabling service worker.');\n" +
+			"self.registration.unregister();\n" +
+			"} else {\n" +
+			app.DefaultAppWorkerJS + "\n" +
+			"}\n" +
+			""
+	} else {
+		slog.DebugContext(context.TODO(), "Service worker enabled.")
+	}
 }
 
 // GenerateStaticFiles generates the static files for the app.
@@ -317,7 +312,7 @@ func (a *App) GenerateStaticFiles(paths ...string) error {
 	defer func() {
 		a.autoDisableServiceWorker = originalAutoDisableServiceWorker
 	}()
-	return app.GenerateStaticWebsiteFromMux(".", a.mux, pages...)
+	return app.GenerateStaticWebsite(".", a.appHandler, pages...)
 }
 
 // RunWhenOnBrowser runs the app when on browser.

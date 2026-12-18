@@ -81,7 +81,7 @@ func main() {
 	router.Register(ctx, demo.Routes()...)
 
 	disableServiceWorker := false
-	if value := os.Getenv("DISABLE_SERVICE_WORKER"); value != "" {
+	if value := app.Getenv("DISABLE_SERVICE_WORKER"); value != "" {
 		v, err := strconv.ParseBool(value)
 		if err != nil {
 			slog.ErrorContext(ctx, "Could not parse DISABLE_SERVICE_WORKER", "err", err)
@@ -91,7 +91,7 @@ func main() {
 	}
 
 	generateStaticFiles := false
-	if value := os.Getenv("GENERATE_STATIC_FILES"); value != "" {
+	if value := app.Getenv("GENERATE_STATIC_FILES"); value != "" {
 		v, err := strconv.ParseBool(value)
 		if err != nil {
 			slog.ErrorContext(ctx, "Could not parse GENERATE_STATIC_FILES", "err", err)
@@ -105,7 +105,7 @@ func main() {
 		Description: "UI Demo",
 		Title:       "UI Demo",
 		Env: map[string]string{
-			"LOG_LEVEL": os.Getenv("LOG_LEVEL"),
+			"LOG_LEVEL": app.Getenv("LOG_LEVEL"),
 		},
 	})
 	blazarApp.AddPlugin(blazarapp.DefaultPlugins()...)
