@@ -15,7 +15,6 @@ require (
 	github.com/mattn/go-isatty v0.0.24
 	github.com/maxence-charriere/go-app/v11 v11.1.5
 	github.com/stretchr/testify v1.12.1
-	github.com/tekkamanendless/httprequest v0.1.1
 	golang.org/x/text v0.43.0
 )
 
@@ -25,8 +24,6 @@ require (
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/sys v0.31.0 // indirect
 )
-
-replace github.com/maxence-charriere/go-app/v11 => github.com/tekkamanendless/fork-of-maxence-charriere-go-app/v11 v11.0.0-20261117190221-c2d33e0d7417
 
 //replace github.com/maxence-charriere/go-app/v11 => ../../tekkamanendless/fork-of-maxence-charriere-go-app
 //replace github.com/go-app-blazar/router => ../router
