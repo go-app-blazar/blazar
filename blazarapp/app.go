@@ -269,6 +269,7 @@ func (a *App) updateServiceWorkerTemplate() {
 			""
 	} else {
 		slog.DebugContext(context.TODO(), "Service worker enabled.")
+		a.appHandler.ServiceWorkerTemplate = app.DefaultAppWorkerJS
 	}
 }
 
@@ -307,10 +308,16 @@ func (a *App) GenerateStaticFiles(paths ...string) error {
 		pages = append(pages, staticRoute.Path)
 	}
 
-	originalAutoDisableServiceWorker := a.disableServiceWorker
+	originalDisableServiceWorker := a.disableServiceWorker
+	originalAutoDisableServiceWorker := a.autoDisableServiceWorker
+	a.disableServiceWorker = false
 	a.autoDisableServiceWorker = false
+	a.updateServiceWorkerTemplate()
+
 	defer func() {
+		a.disableServiceWorker = originalDisableServiceWorker
 		a.autoDisableServiceWorker = originalAutoDisableServiceWorker
+		a.updateServiceWorkerTemplate()
 	}()
 	return app.GenerateStaticWebsite(".", a.appHandler, pages...)
 }
