@@ -9,7 +9,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/go-app-blazar/blazar/blazar"
 	"github.com/go-app-blazar/blazar/blazarapp"
 	"github.com/go-app-blazar/blazar/demo"
 	"github.com/go-app-blazar/blazar/plugin/fontawesome"
@@ -78,9 +77,6 @@ func main() {
 			handler,
 		)))
 	}
-
-	blazar.DebugMainLayout(true)
-	router.Debug(true)
 
 	router.Register(ctx, demo.Routes()...)
 

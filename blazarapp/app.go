@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httputil"
+	"os"
 	"strings"
 
 	"github.com/go-app-blazar/blazar/blazarplugin"
@@ -176,6 +177,25 @@ func NewApp(config Config) *App {
 		},
 		mux: http.NewServeMux(),
 	}
+
+	// Automatically add all BLAZAR_* environment variables to the app handler.
+	if a.appHandler.Env == nil {
+		a.appHandler.Env = make(map[string]string)
+	}
+	for _, envString := range os.Environ() {
+		parts := strings.SplitN(envString, "=", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		key := parts[0]
+		value := parts[1]
+		if strings.HasPrefix(key, "BLAZAR_") {
+			if _, ok := a.appHandler.Env[key]; !ok {
+				a.appHandler.Env[key] = value
+			}
+		}
+	}
+
 	a.mux.Handle("/", a.appHandler)
 	// Disable the service worker by replacing it with an empty one.
 	a.mux.HandleFunc("/app-worker.js", func(w http.ResponseWriter, r *http.Request) {
