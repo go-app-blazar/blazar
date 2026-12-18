@@ -3,167 +3,137 @@
 
 package blazar
 
-// Debug toggles debug logging for this package.
-func Debug(debug bool) {
-	debugAppBar = debug
-	debugButton = debug
-	debugCard = debug
-	debugCheckbox = debug
-	debugCollapse = debug
-	debugCopy = debug
-	debugForm = debug
-	debugInput = debug
-	debugInputWrapper = debug
-	debugItem = debug
-	debugMainLayout = debug
-	debugMultiselect = debug
-	debugPage = debug
-	debugSelect = debug
-	debugSnackbar = debug
-	debugStatusBar = debug
-	debugTable = debug
-}
+import (
+	"fmt"
+	"strings"
+)
 
-// debugAppBar toggles debug logging for AppBar.
-var debugAppBar bool = false
+const (
+	DebugAll          = "all"    // Overall debugging for everything.
+	DebugRouter       = "blazar" // Debugging for this package.
+	DebugAppBar       = "blazar.appbar"
+	DebugButton       = "blazar.button"
+	DebugCard         = "blazar.card"
+	DebugCheckbox     = "blazar.checkbox"
+	DebugCollapse     = "blazar.collapse"
+	DebugCopy         = "blazar.copy"
+	DebugForm         = "blazar.form"
+	DebugIcon         = "blazar.icon"
+	DebugInputWrapper = "blazar.inputwrapper"
+	DebugInput        = "blazar.input"
+	DebugItem         = "blazar.item"
+	DebugMainLayout   = "blazar.mainlayout"
+	DebugMultiselect  = "blazar.multiselect"
+	DebugPage         = "blazar.page"
+	DebugSelect       = "blazar.select"
+	DebugSnackbar     = "blazar.snackbar"
+	DebugStatusBar    = "blazar.statusbar"
+	DebugTable        = "blazar.table"
+)
 
-// DebugAppBar toggles debug logging for AppBar.
-func DebugAppBar(debug bool) {
-	debugAppBar = debug
-}
+var (
+	debugAppBar       bool = false // debugAppBar toggles debug logging for AppBar.
+	debugButton       bool = false // debugButton toggles debug logging for Button.
+	debugCard         bool = false // debugCard toggles debug logging for Card.
+	debugCheckbox     bool = false // debugCheckbox toggles debug logging for Checkbox.
+	debugCollapse     bool = false // debugCollapse toggles debug logging for Collapse.
+	debugCopy         bool = false // debugCopy toggles debug logging for Copy.
+	debugForm         bool = false // debugForm toggles debug logging for Form.
+	debugIcon         bool = false // debugIcon toggles debug logging for Icon.
+	debugInputWrapper bool = false // debugInputWrapper toggles debug logging for InputWrapper.
+	debugInput        bool = false // debugInput toggles debug logging for Input.
+	debugItem         bool = false // debugItem toggles debug logging for Item.
+	debugMainLayout   bool = false // debugMainLayout toggles debug logging for MainLayout.
+	debugMultiselect  bool = false // debugMultiselect toggles debug logging for Multiselect.
+	debugPage         bool = false // debugPage toggles debug logging for Page.
+	debugSelect       bool = false // debugSelect toggles debug logging for Select.
+	debugSnackbar     bool = false // debugSnackbar toggles debug logging for Snackbar.
+	debugStatusBar    bool = false // debugStatusBar toggles debug logging for StatusBar.
+	debugTable        bool = false // debugTable toggles debug logging for Table.
 
-// debugButton toggles debug logging for Button.
-var debugButton bool = false
+)
 
-// DebugButton toggles debug logging for Button.
-func DebugButton(debug bool) {
-	debugButton = debug
-}
+func Debug(value string) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return
+	}
 
-// debugCard toggles debug logging for Card.
-var debugCard bool = false
+	parts := strings.Split(value, ",")
+	for _, part := range parts {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
 
-// DebugCard toggles debug logging for Card.
-func DebugCard(debug bool) {
-	debugCard = debug
-}
+		// Assume that we're debugging.
+		debug := true
 
-// debugCheckbox toggles debug logging for Checkbox.
-var debugCheckbox bool = false
+		if strings.HasPrefix(part, "-") {
+			debug = false
+			part = strings.TrimPrefix(part, "-")
+		} else if strings.HasPrefix(part, "+") {
+			debug = true
+			part = strings.TrimPrefix(part, "+")
+		}
 
-// DebugCheckbox toggles debug logging for Checkbox.
-func DebugCheckbox(debug bool) {
-	debugCheckbox = debug
-}
+		fmt.Printf("router.init: %s = %t\n", part, debug)
 
-// debugCollapse toggles debug logging for Collapse.
-var debugCollapse bool = false
-
-// DebugCollapse toggles debug logging for Collapse.
-func DebugCollapse(debug bool) {
-	debugCollapse = debug
-}
-
-// debugCopy toggles debug logging for Copy.
-var debugCopy bool = false
-
-// DebugCopy toggles debug logging for Copy.
-func DebugCopy(debug bool) {
-	debugCopy = debug
-}
-
-// debugForm toggles debug logging for Form.
-var debugForm bool = false
-
-// DebugForm toggles debug logging for Form.
-func DebugForm(debug bool) {
-	debugForm = debug
-}
-
-// debugIcon toggles debug logging for Icon.
-var debugIcon bool = false
-
-// DebugIcon toggles debug logging for Icon.
-func DebugIcon(debug bool) {
-	debugIcon = debug
-}
-
-// debugInputWrapper toggles debug logging for InputWrapper.
-var debugInputWrapper bool = false
-
-// DebugInputWrapper toggles debug logging for InputWrapper.
-func DebugInputWrapper(debug bool) {
-	debugInputWrapper = debug
-}
-
-// debugInput toggles debug logging for Input.
-var debugInput bool = false
-
-// DebugInput toggles debug logging for Input.
-func DebugInput(debug bool) {
-	debugInput = debug
-}
-
-// debugItem toggles debug logging for Item.
-var debugItem bool = false
-
-// DebugItem toggles debug logging for Item.
-func DebugItem(debug bool) {
-	debugItem = debug
-}
-
-// debugMainLayout toggles debug logging for MainLayout.
-var debugMainLayout bool = false
-
-// DebugMainLayout toggles debug logging for MainLayout.
-func DebugMainLayout(debug bool) {
-	debugMainLayout = debug
-}
-
-// debugMultiselect toggles debug logging for Multiselect.
-var debugMultiselect bool = false
-
-// DebugMultiselect toggles debug logging for Multiselect.
-func DebugMultiselect(debug bool) {
-	debugMultiselect = debug
-}
-
-// debugPage toggles debug logging for Page.
-var debugPage bool = false
-
-// DebugPage toggles debug logging for Page.
-func DebugPage(debug bool) {
-	debugPage = debug
-}
-
-// debugSelect toggles debug logging for Select.
-var debugSelect bool = false
-
-// DebugSelect toggles debug logging for Select.
-func DebugSelect(debug bool) {
-	debugSelect = debug
-}
-
-// debugSnackbar toggles debug logging for Snackbar.
-var debugSnackbar bool = false
-
-// DebugSnackbar toggles debug logging for Snackbar.
-func DebugSnackbar(debug bool) {
-	debugSnackbar = debug
-}
-
-// debugStatusBar toggles debug logging for StatusBar.
-var debugStatusBar bool = false
-
-// DebugStatusBar toggles debug logging for StatusBar.
-func DebugStatusBar(debug bool) {
-	debugStatusBar = debug
-}
-
-// debugTable toggles debug logging for Table.
-var debugTable bool = false
-
-// DebugTable toggles debug logging for Table.
-func DebugTable(debug bool) {
-	debugTable = debug
+		switch part {
+		case DebugAll, DebugRouter:
+			debugAppBar = debug
+			debugButton = debug
+			debugCard = debug
+			debugCheckbox = debug
+			debugCollapse = debug
+			debugCopy = debug
+			debugForm = debug
+			debugInput = debug
+			debugInputWrapper = debug
+			debugItem = debug
+			debugMainLayout = debug
+			debugMultiselect = debug
+			debugPage = debug
+			debugSelect = debug
+			debugSnackbar = debug
+			debugStatusBar = debug
+			debugTable = debug
+		case DebugAppBar:
+			debugAppBar = debug
+		case DebugButton:
+			debugButton = debug
+		case DebugCard:
+			debugCard = debug
+		case DebugCheckbox:
+			debugCheckbox = debug
+		case DebugCollapse:
+			debugCollapse = debug
+		case DebugCopy:
+			debugCopy = debug
+		case DebugForm:
+			debugForm = debug
+		case DebugIcon:
+			debugIcon = debug
+		case DebugInputWrapper:
+			debugInputWrapper = debug
+		case DebugInput:
+			debugInput = debug
+		case DebugItem:
+			debugItem = debug
+		case DebugMainLayout:
+			debugMainLayout = debug
+		case DebugMultiselect:
+			debugMultiselect = debug
+		case DebugPage:
+			debugPage = debug
+		case DebugSelect:
+			debugSelect = debug
+		case DebugSnackbar:
+			debugSnackbar = debug
+		case DebugStatusBar:
+			debugStatusBar = debug
+		case DebugTable:
+			debugTable = debug
+		}
+	}
 }
