@@ -428,6 +428,11 @@ body {
 	}
 }
 
+a.blazar-item {
+	text-decoration: none;
+	color: inherit;
+}
+
 .blazar-item {
 	display: flex;
 	flex-direction: row;
@@ -439,6 +444,11 @@ body {
 		background-color: rgba(0, 0, 0, 0.1);
 	}
 
+	&.blazar-item--active {
+		font-weight: bold;
+		background-color: rgba(0, 0, 0, 0.1);
+	}
+
 	.blazar-item__icon {
 		width: 1em;
 		height: 1em;
@@ -446,11 +456,6 @@ body {
 	}
 
 	.blazar-item__name {}
-}
-
-a.blazar-item {
-	text-decoration: none;
-	color: inherit;
 }
 
 .blazar-progress-bar {
@@ -722,6 +727,63 @@ a.blazar-item {
 		--blazar-button-margin: 0;
 		--blazar-button-padding: 0;
 	}
+}
+
+.blazar-tabbar {
+	--background-color: var(--blazar-theme-primary);
+	--color: var(--blazar-theme-on-primary);
+
+	background-color: var(--background-color);
+	color: var(--color);
+
+	.blazar-tabbar__tabs {
+		display: flex;
+		flex-direction: row;
+		gap: 0.5em;
+	}
+}
+
+a.blazar-tab {
+	text-decoration: none;
+	color: inherit;
+}
+
+.blazar-tab {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	padding: 0.5em;
+	cursor: pointer;
+
+	border-bottom: 2px solid transparent;
+
+	&:hover {
+		background-color: rgba(0, 0, 0, 0.1);
+	}
+
+	&.blazar-tab--active {
+		font-weight: bold;
+		background-color: rgba(0, 0, 0, 0.1);
+
+		border-bottom: 2px solid var(--color);
+	}
+
+	&.blazar-tab--inline-label {
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.blazar-tab__icon {
+		margin-right: 0.5em;
+		display: inline-block;
+	}
+
+	&.blazar-tab--inline-label .blazar-tab__icon {
+		font-size: 1.5em;
+		margin-right: 0;
+	}
+
+	.blazar-tab__name {}
 }
 
 .blazar-table {

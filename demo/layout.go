@@ -85,6 +85,9 @@ func (c *Layout) Render() app.UI {
 						Label("StatusBar").
 						To("/statusbar"),
 					blazar.Item().
+						Label("Tabs").
+						To("/tabs"),
+					blazar.Item().
 						Label("Table").
 						To("/table"),
 				),

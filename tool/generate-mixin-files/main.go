@@ -55,6 +55,11 @@ func main() {
 		slog.Error("Failed to parse template", "err", err)
 		os.Exit(1)
 	}
+	mixObserverTemplate, err := template.ParseFS(mix.FS, "mix-observer.gotmpl")
+	if err != nil {
+		slog.Error("Failed to parse template", "err", err)
+		os.Exit(1)
+	}
 
 	files, err := filepath.Glob("*.go")
 	if err != nil {
@@ -100,18 +105,20 @@ func main() {
 			isMixHTML := false
 			isMixEvents := false
 			isMixEventsChange := false
+			isMixObserver := false
 
 			// Iterate over the fields of the struct.
 			for _, field := range structType.Fields.List {
 				slog.Info("  Field.", "field", field.Names, "type", field.Type)
-				if fieldExprToString(field.Type) == "mix.MixHTML" {
+				switch fieldExprToString(field.Type) {
+				case "mix.MixHTML":
 					isMixHTML = true
-				}
-				if fieldExprToString(field.Type) == "mix.MixEvents" {
+				case "mix.MixEvents":
 					isMixEvents = true
-				}
-				if fieldExprToString(field.Type) == "mix.MixEventsChange" {
+				case "mix.MixEventsChange":
 					isMixEventsChange = true
+				case "mix.MixObserver":
+					isMixObserver = true
 				}
 			}
 
@@ -186,7 +193,25 @@ func main() {
 					os.Exit(1)
 				}
 			}
+			if isMixObserver {
+				slog.Info("MixObserve found.", "struct", typeName)
 
+				newFilename := "z-mix-observe." + strings.TrimSuffix(filename, ".go") + "_generated.go"
+				slog.Info("New filename.", "newFilename", newFilename)
+
+				newFile, err := os.Create(newFilename)
+				if err != nil {
+					slog.Error("Failed to create new file.", "err", err)
+					os.Exit(1)
+				}
+				defer newFile.Close()
+
+				err = mixObserverTemplate.Execute(newFile, data)
+				if err != nil {
+					slog.Error("Failed to execute template.", "err", err)
+					os.Exit(1)
+				}
+			}
 			return true
 		})
 	}
