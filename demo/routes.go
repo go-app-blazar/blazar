@@ -112,6 +112,12 @@ func Routes() []router.Route {
 					},
 				},
 				{
+					Path: "/tabs",
+					Component: func() app.Composer {
+						return &TabsPage{}
+					},
+				},
+				{
 					Path: "/table",
 					Component: func() app.Composer {
 						return &TablePage{}

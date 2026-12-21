@@ -439,6 +439,11 @@ body {
 		background-color: rgba(0, 0, 0, 0.1);
 	}
 
+	&.blazar-item--active {
+		font-weight: bold;
+		background-color: rgba(0, 0, 0, 0.1);
+	}
+
 	.blazar-item__icon {
 		width: 1em;
 		height: 1em;
@@ -721,6 +726,14 @@ a.blazar-item {
 	.blazar-button {
 		--blazar-button-margin: 0;
 		--blazar-button-padding: 0;
+	}
+}
+
+.blazar-tabbar {
+	.blazar-tabbar__tabs {
+		display: flex;
+		flex-direction: row;
+		gap: 0.5em;
 	}
 }
 

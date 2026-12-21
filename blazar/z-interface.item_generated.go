@@ -96,9 +96,13 @@ type BlazarItem interface {
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarItem
 
+	Active(active bool) BlazarItem
+
 	Icon(icon string) BlazarItem
 
 	Label(name string) BlazarItem
+
+	OnNav(ctx app.Context)
 
 	Render() app.UI
 
