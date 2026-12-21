@@ -96,11 +96,17 @@ type BlazarTab interface {
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarTab
 
+	Active(active bool) BlazarTab
+
 	Icon(icon string) BlazarTab
 
 	Label(name string) BlazarTab
 
+	OnNav(ctx app.Context)
+
 	Render() app.UI
 
 	To(to string) BlazarTab
+
+	Value(value string) BlazarTab
 }

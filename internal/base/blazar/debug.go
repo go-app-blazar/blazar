@@ -25,7 +25,9 @@ const (
 	DebugSelect       = "blazar.select"
 	DebugSnackbar     = "blazar.snackbar"
 	DebugStatusBar    = "blazar.statusbar"
+	DebugTab          = "blazar.tab"
 	DebugTabBar       = "blazar.tabbar"
+	DebugTabPanel     = "blazar.tabpanel"
 	DebugTable        = "blazar.table"
 )
 
@@ -47,7 +49,9 @@ var (
 	debugSelect       bool = false // debugSelect toggles debug logging for Select.
 	debugSnackbar     bool = false // debugSnackbar toggles debug logging for Snackbar.
 	debugStatusBar    bool = false // debugStatusBar toggles debug logging for StatusBar.
+	debugTab          bool = false // debugTab toggles debug logging for Tab.
 	debugTabBar       bool = false // debugTabBar toggles debug logging for TabBar.
+	debugTabPanel     bool = false // debugTabPanel toggles debug logging for TabPanel.
 	debugTable        bool = false // debugTable toggles debug logging for Table.
 
 )
@@ -96,7 +100,9 @@ func Debug(value string) {
 			debugSelect = debug
 			debugSnackbar = debug
 			debugStatusBar = debug
+			debugTab = debug
 			debugTabBar = debug
+			debugTabPanel = debug
 			debugTable = debug
 		case DebugAppBar:
 			debugAppBar = debug
@@ -132,8 +138,12 @@ func Debug(value string) {
 			debugSnackbar = debug
 		case DebugStatusBar:
 			debugStatusBar = debug
+		case DebugTab:
+			debugTab = debug
 		case DebugTabBar:
 			debugTabBar = debug
+		case DebugTabPanel:
+			debugTabPanel = debug
 		case DebugTable:
 			debugTable = debug
 		}

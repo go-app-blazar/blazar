@@ -37,6 +37,11 @@ type BlazarTabBar interface {
 	// This is for compatibility with go-app HTML components.
 	ID(id string) BlazarTabBar
 
+	// Observe adds values to the list of values to observe.
+	//
+	// If any of these values change, the component will be re-rendered.
+	Observe(value ...any) BlazarTabBar
+
 	// Style assigns inline CSS styling to an element.
 	// This can be called multiple times to set multiple CSS styles.
 	//
@@ -54,7 +59,11 @@ type BlazarTabBar interface {
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarTabBar
 
-	Body(body ...app.UI) BlazarTabBar
+	BindValue(value *string) BlazarTabBar
+
+	InlineLabel(inlineLabel bool) BlazarTabBar
 
 	Render() app.UI
+
+	Tabs(tabs ...TabItem) BlazarTabBar
 }

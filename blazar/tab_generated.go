@@ -4,7 +4,10 @@
 package blazar
 
 import (
+	"log/slog"
+
 	"github.com/go-app-blazar/blazar/mix"
+	"github.com/go-app-blazar/router"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
@@ -17,12 +20,33 @@ type blazarTab struct {
 	mix.MixEvents
 	mix.MixHTML
 
-	IIcon  string
-	ILabel string
-	ITo    string
+	IActive bool
+	IIcon   string
+	ILabel  string
+	ITo     string
+	IValue  string
+
+	routeActive bool
 }
 
 var _ app.Composer = (*blazarTab)(nil)
+var _ app.Navigator = (*blazarTab)(nil)
+
+func (c *blazarTab) OnNav(ctx app.Context) {
+	if c.ITo != "" {
+		activeRoute := router.GetActiveRoute(ctx)
+		matchingRoute := router.GetRoute(ctx, c.ITo)
+		if matchingRoute != nil {
+			slog.DebugContext(ctx, "Tab: OnNav.", "ITo", c.ITo, "matchingRoute", matchingRoute.Path, "activeRoute", activeRoute.Path)
+			c.routeActive = (activeRoute.Path == matchingRoute.Path)
+		}
+	}
+}
+
+func (c *blazarTab) Active(active bool) BlazarTab {
+	c.IActive = active
+	return c
+}
 
 func (c *blazarTab) Icon(icon string) BlazarTab {
 	c.IIcon = icon
@@ -39,21 +63,33 @@ func (c *blazarTab) To(to string) BlazarTab {
 	return c
 }
 
+func (c *blazarTab) Value(value string) BlazarTab {
+	c.IValue = value
+	return c
+}
+
 func (c *blazarTab) Render() app.UI {
 	var finalTab app.UI
 	finalTab = app.A().
-		Class("blazar-item").
+		Class("blazar-tab").
+		Class(func() string {
+			if c.IActive {
+				return "blazar-tab--active"
+			}
+			return ""
+		}()).
+		DataSet("tab-value", c.IValue).
 		Href(c.ITo).
 		Body(
 			app.If(c.IIcon != "", func() app.UI {
 				return app.Span().
-					Class("blazar-item__icon").
+					Class("blazar-tab__icon").
 					Body(
 						Icon().Icon(c.IIcon),
 					)
 			}),
 			app.Span().
-				Class("blazar-item__name").
+				Class("blazar-tab__name").
 				Text(c.ILabel),
 		)
 

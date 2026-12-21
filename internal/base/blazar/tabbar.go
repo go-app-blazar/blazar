@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/go-app-blazar/blazar/htmlevent"
 	"github.com/go-app-blazar/blazar/mix"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
@@ -11,16 +12,43 @@ import (
 type blazarTabBar struct {
 	app.Compo
 	mix.MixHTML
+	mix.MixObserver
 
-	IBody []app.UI
+	IInlineLabel bool
+	ITabs        []TabItem
+
+	bindValue *string
 }
 
 func TabBar() *blazarTabBar {
-	return &blazarTabBar{}
+	return &blazarTabBar{
+		bindValue: new(""),
+	}
 }
 
-func (c *blazarTabBar) Body(body ...app.UI) *blazarTabBar {
-	c.IBody = body
+// TabItem is a struct that represents a tab item in the tab bar.
+type TabItem struct {
+	Icon  string
+	Label string
+	To    string
+	Value string
+}
+
+func (c *blazarTabBar) BindValue(value *string) *blazarTabBar {
+	if value == nil {
+		value = new("")
+	}
+	c.bindValue = value
+	return c
+}
+
+func (c *blazarTabBar) InlineLabel(inlineLabel bool) *blazarTabBar {
+	c.IInlineLabel = inlineLabel
+	return c
+}
+
+func (c *blazarTabBar) Tabs(tabs ...TabItem) *blazarTabBar {
+	c.ITabs = tabs
 	return c
 }
 
@@ -35,7 +63,28 @@ func (c *blazarTabBar) Render() app.UI {
 		Body(
 			app.Div().
 				Class("blazar-tabbar__tabs").
-				Body(c.IBody...),
+				Body(
+					app.Range(c.ITabs).Slice(func(i int) app.UI {
+						return Tab().
+							Class(func() string {
+								if c.IInlineLabel {
+									return "blazar-tab--inline-label"
+								}
+								return ""
+							}()).
+							Icon(c.ITabs[i].Icon).
+							Label(c.ITabs[i].Label).
+							To(c.ITabs[i].To).
+							Value(c.ITabs[i].Value).
+							Active(c.ITabs[i].Value == *c.bindValue).
+							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+								if c.bindValue != nil {
+									*c.bindValue = c.ITabs[i].Value
+								}
+								ctx.Update()
+							})
+					}),
+				),
 		)
 
 	finalElement = c.MixHTML.Wrap(finalElement)
