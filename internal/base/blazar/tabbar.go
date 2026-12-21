@@ -39,6 +39,7 @@ func (c *blazarTabBar) BindValue(value *string) *blazarTabBar {
 		value = new("")
 	}
 	c.bindValue = value
+	c.MixObserve(*value)
 	return c
 }
 

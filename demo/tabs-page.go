@@ -31,7 +31,6 @@ func (c *TabsPage) Render() app.UI {
 			blazar.Snackbar().
 				Observe("snackbar-message"),
 			blazar.TabBar().
-				Observe(c.selectedTab).
 				BindValue(&c.selectedTab).
 				Tabs(
 					blazar.TabItem{
@@ -44,7 +43,6 @@ func (c *TabsPage) Render() app.UI {
 					},
 				),
 			blazar.TabBar().
-				Observe(c.selectedTab).
 				BindValue(&c.selectedTab).
 				Tabs(
 					blazar.TabItem{
@@ -59,7 +57,6 @@ func (c *TabsPage) Render() app.UI {
 					},
 				),
 			blazar.TabBar().
-				Observe(c.selectedTab).
 				BindValue(&c.selectedTab).
 				InlineLabel(true).
 				Tabs(
