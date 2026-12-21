@@ -15,6 +15,9 @@ type BlazarMainLayout interface {
 	// This is for compatibility with go-app HTML components.
 	Attr(name string, value any) BlazarMainLayout
 
+	// Body sets the body for the main layout.
+	Body(body ...app.UI) BlazarMainLayout
+
 	// Class assigns one or more classnames to an element, linking it to styles defined in a stylesheet.
 	// This can be called multiple times to assign multiple classnames.
 	//
@@ -32,10 +35,32 @@ type BlazarMainLayout interface {
 	// This is for compatibility with go-app HTML components.
 	DataSets(dataSets map[string]any) BlazarMainLayout
 
+	// DrawerBody sets the body for the drawer.
+	DrawerBody(body ...app.UI) BlazarMainLayout
+
+	// Fullscreen sets the main layout to fullscreen mode.
+	//
+	// If this is true, then the main layout is expected to take up the full height of the viewport.
+	// It should be directly on the body element.
+	Fullscreen(fullscreen bool) BlazarMainLayout
+
+	// HeadlineBody sets the body for the headline of the main layout.
+	HeadlineBody(body ...app.UI) BlazarMainLayout
+
+	// HeadlineText sets the text for the headline of the main layout.
+	//
+	// If HeadlineBody is set, then this text will be ignored.
+	HeadlineText(text string) BlazarMainLayout
+
 	// ID assigns a unique identifier to an element.
 	//
 	// This is for compatibility with go-app HTML components.
 	ID(id string) BlazarMainLayout
+
+	// ResponsiveWidth sets the responsive width for the main layout.
+	//
+	// At this width or smaller, the drawer will be hidden and available via a menu icon on the app bar.
+	ResponsiveWidth(width string) BlazarMainLayout
 
 	// Style assigns inline CSS styling to an element.
 	// This can be called multiple times to set multiple CSS styles.
@@ -49,32 +74,26 @@ type BlazarMainLayout interface {
 	// This is for compatibility with go-app HTML components.
 	Styles(styles map[string]string) BlazarMainLayout
 
+	// SubtitleBody sets the body for the subtitle of the main layout.
+	//
+	// If SubtitleBody is set, then this text will be ignored.
+	SubtitleBody(body ...app.UI) BlazarMainLayout
+
+	// SubtitleText sets the text for the subtitle of the main layout.
+	SubtitleText(text string) BlazarMainLayout
+
 	// Title provides additional information about an element, typically displayed as a tooltip.
 	//
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarMainLayout
 
-	Body(body ...app.UI) BlazarMainLayout
-
-	DrawerBody(body ...app.UI) BlazarMainLayout
-
-	Fullscreen(fullscreen bool) BlazarMainLayout
-
-	HeadlineBody(body ...app.UI) BlazarMainLayout
-
-	HeadlineText(text string) BlazarMainLayout
+	// TrailerBody sets the body for the trailer.
+	// This goes after the headline (to its right).
+	TrailerBody(body ...app.UI) BlazarMainLayout
 
 	OnDismount()
 
 	OnMount(ctx app.Context)
 
 	Render() app.UI
-
-	ResponsiveWidth(width string) BlazarMainLayout
-
-	SubtitleBody(body ...app.UI) BlazarMainLayout
-
-	SubtitleText(text string) BlazarMainLayout
-
-	TrailerBody(body ...app.UI) BlazarMainLayout
 }
