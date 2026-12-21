@@ -26,8 +26,10 @@ html {
 	--blazar-page-margin-bottom: 4em;
 
 	&:has(.blazar-main-layout.blazar-main-layout--fullscreen) {
-		height: 100dvh;
-		overflow: hidden;
+		@media screen {
+			height: 100dvh;
+			overflow: hidden;
+		}
 	}
 }
 
@@ -37,8 +39,10 @@ body {
 	margin: 0;
 
 	&:has(.blazar-main-layout.blazar-main-layout--fullscreen) {
-		height: 100dvh;
-		overflow: hidden;
+		@media screen {
+			height: 100dvh;
+			overflow: hidden;
+		}
 	}
 }
 
