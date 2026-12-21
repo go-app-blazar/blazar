@@ -58,6 +58,8 @@ type BlazarMainLayout interface {
 
 	DrawerBody(body ...app.UI) BlazarMainLayout
 
+	Fullscreen(fullscreen bool) BlazarMainLayout
+
 	HeadlineBody(body ...app.UI) BlazarMainLayout
 
 	HeadlineText(text string) BlazarMainLayout

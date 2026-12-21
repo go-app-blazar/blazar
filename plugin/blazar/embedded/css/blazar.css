@@ -23,13 +23,23 @@ html {
 	--blazar-button-margin: 0.2em;
 	--blazar-button-padding: 0.5em;
 
-	--blazar-page-margin-bottom: 3em;
+	--blazar-page-margin-bottom: 4em;
+
+	&:has(.blazar-main-layout.blazar-main-layout--fullscreen) {
+		height: 100dvh;
+		overflow: hidden;
+	}
 }
 
 body {
 	border: 0;
 	padding: 0;
 	margin: 0;
+
+	&:has(.blazar-main-layout.blazar-main-layout--fullscreen) {
+		height: 100dvh;
+		overflow: hidden;
+	}
 }
 
 @function --contrast-color(--bg-color, --threshold: 0.8, --light-tweak: #ffffff, --dark-tweak: #111111) {
@@ -503,7 +513,9 @@ a.blazar-item {
 	width: 100%;
 	min-width: 100%;
 	max-width: 100%;
-	overflow-y: auto;
+
+	display: flex;
+	flex-direction: column;
 
 	@media print {
 		height: auto;
@@ -562,6 +574,8 @@ a.blazar-item {
 	}
 
 	.blazar-main-layout__body {
+		flex: 1;
+
 		display: flex;
 		justify-content: flex-start;
 		max-width: 100%;
@@ -615,7 +629,7 @@ a.blazar-item {
 	padding: 1em;
 	background-color: var(--blazar-theme-background);
 	color: var(--blazar-theme-on-background);
-	margin-bottom: var(--blazar-page-margin-bottom);
+	padding-bottom: var(--blazar-page-margin-bottom);
 
 	display: flex;
 	flex-direction: column;

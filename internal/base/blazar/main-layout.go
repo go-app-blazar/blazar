@@ -16,6 +16,7 @@ type blazarMainLayout struct {
 	app.Compo
 	mix.MixHTML
 
+	IFullscreen      bool
 	IHeadlineText    string
 	IHeadlineBody    []app.UI
 	ISubtitleText    string
@@ -44,6 +45,11 @@ func (c *blazarMainLayout) onUpdateIResponsiveWidth() {
 
 func (c *blazarMainLayout) ResponsiveWidth(width string) *blazarMainLayout {
 	c.IResponsiveWidth = width
+	return c
+}
+
+func (c *blazarMainLayout) Fullscreen(fullscreen bool) *blazarMainLayout {
+	c.IFullscreen = fullscreen
 	return c
 }
 
@@ -135,9 +141,15 @@ func (c *blazarMainLayout) Render() app.UI {
 		}
 	}
 
+	fullscreenClass := ""
+	if c.IFullscreen {
+		fullscreenClass = "blazar-main-layout--fullscreen"
+	}
+
 	var finalElement app.UI
 	finalElement = app.Div().
 		Class("blazar-main-layout").
+		Class(fullscreenClass).
 		Body(
 			AppBar().
 				Class("blazar-main-layout__header").
