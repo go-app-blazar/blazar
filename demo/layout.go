@@ -46,6 +46,9 @@ func (c *Layout) Render() app.UI {
 						Label("App Bar").
 						To("/app-bar"),
 					blazar.Item().
+						Label("Breadcrumbs").
+						To("/breadcrumbs"),
+					blazar.Item().
 						Label("Button").
 						To("/button"),
 					blazar.Item().

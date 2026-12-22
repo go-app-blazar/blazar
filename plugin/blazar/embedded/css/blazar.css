@@ -139,6 +139,38 @@ body {
 	.blazar-app-bar__trailer {}
 }
 
+.blazar-breadcrumbbar {
+	.blazar-breadcrumbbar__breadcrumbs {
+		display: flex;
+		flex-direction: row;
+		gap: 0.5em;
+		align-items: center;
+	}
+
+	.blazar-breadcrumbbar__separator {
+		padding-left: 0;
+		padding-right: 0;
+	}
+}
+
+a.blazar-breadcrumb {
+	text-decoration: none;
+	color: inherit;
+}
+
+.blazar-breadcrumb {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	cursor: pointer;
+
+	gap: 0.5em;
+
+	.blazar-breadcrumb__icon {}
+
+	.blazar-breadcrumb__name {}
+}
+
 .blazar-button {
 	--color: var(--blazar-theme-primary);
 
@@ -338,6 +370,8 @@ body {
 .blazar-icon {
 	width: 1em;
 	height: 1em;
+	display: flex;
+	align-items: center;
 
 	i {}
 }
