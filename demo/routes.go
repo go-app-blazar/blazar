@@ -26,6 +26,12 @@ func Routes() []router.Route {
 					},
 				},
 				{
+					Path: "/breadcrumbs",
+					Component: func() app.Composer {
+						return &BreadcrumbsPage{}
+					},
+				},
+				{
 					Path: "/button",
 					Component: func() app.Composer {
 						return &ButtonPage{}
