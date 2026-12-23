@@ -37,14 +37,10 @@ func (c *blazarIcon) Render() app.UI {
 
 	var finalElement app.UI
 	finalElement = c.MixEvents.Wrap(
-		app.Span().
+		app.I().
 			Class("blazar-icon").
 			DataSet("icon", c.IconValue).
-			Body(
-				app.I().
-					Class("blazar-icon__icon").
-					Class(fontClasses...),
-			),
+			Class(fontClasses...),
 	)
 
 	finalElement = c.MixHTML.Wrap(finalElement)

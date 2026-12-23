@@ -67,6 +67,9 @@ func (c *Layout) Render() app.UI {
 						Label("Icon").
 						To("/icon"),
 					blazar.Item().
+						Label("Icon Pack").
+						To("/icon-pack"),
+					blazar.Item().
 						Label("Input").
 						To("/input"),
 					blazar.Item().

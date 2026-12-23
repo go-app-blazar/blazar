@@ -368,12 +368,20 @@ a.blazar-breadcrumb {
 }
 
 .blazar-icon {
+	text-align: center;
+	box-sizing: content-box;
+	fill: currentColor;
+	position: relative;
+
 	width: 1em;
 	height: 1em;
-	display: flex;
-	align-items: center;
 
-	i {}
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	vertical-align: middle;
+
+	font-weight: normal;
 }
 
 .blazar-input-wrapper {

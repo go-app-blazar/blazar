@@ -46,11 +46,9 @@ func (c *blazarBreadcrumb) Render() app.UI {
 		Href(c.ITo).
 		Body(
 			app.If(c.IIcon != "", func() app.UI {
-				return app.Span().
+				return Icon().
 					Class("blazar-breadcrumb__icon").
-					Body(
-						Icon().Icon(c.IIcon),
-					)
+					Icon(c.IIcon)
 			}),
 			app.Span().
 				Class("blazar-breadcrumb__name").
