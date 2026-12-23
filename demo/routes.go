@@ -68,6 +68,12 @@ func Routes() []router.Route {
 					},
 				},
 				{
+					Path: "/icon-pack",
+					Component: func() app.Composer {
+						return &IconPackPage{}
+					},
+				},
+				{
 					Path: "/input",
 					Component: func() app.Composer {
 						return &InputPage{}
