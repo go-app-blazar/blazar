@@ -17,11 +17,17 @@ type blazarInputWrapper struct {
 	mix.MixEvents
 	mix.MixHTML
 
-	ILabel string
-	IBody  []app.UI
+	IDisabled bool
+	ILabel    string
+	IBody     []app.UI
 }
 
 var _ app.Composer = (*blazarInputWrapper)(nil)
+
+func (c *blazarInputWrapper) Disabled(disabled bool) *blazarInputWrapper {
+	c.IDisabled = disabled
+	return c
+}
 
 func (c *blazarInputWrapper) Label(label string) *blazarInputWrapper {
 	c.ILabel = label
@@ -46,13 +52,18 @@ func (c *blazarInputWrapper) Render() app.UI {
 			c.IBody...,
 		))
 
-	var finalElement app.UI
-	finalElement = app.Label().
+	element := app.Label().
 		Class("blazar-input-wrapper").
 		Body(
 			body...,
 		)
+	if c.IDisabled {
+		element = element.
+			Attr("aria-disabled", "true").
+			TabIndex(-1)
+	}
 
+	var finalElement app.UI = element
 	finalElement = c.MixHTML.Wrap(finalElement)
 	finalElement = c.MixEvents.Wrap(finalElement)
 

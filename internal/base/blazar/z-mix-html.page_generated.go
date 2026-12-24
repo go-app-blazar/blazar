@@ -60,6 +60,14 @@ func (c *blazarPage) Styles(styles map[string]string) *blazarPage {
 	return c
 }
 
+// TabIndex determines the tabbing sequence of an element within the document navigation.
+//
+// This is for compatibility with go-app HTML components.
+func (c *blazarPage) TabIndex(tabIndex int) *blazarPage {
+	c.MixTabIndex(tabIndex)
+	return c
+}
+
 // Title provides additional information about an element, typically displayed as a tooltip.
 //
 // This is for compatibility with go-app HTML components.

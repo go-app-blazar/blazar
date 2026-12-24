@@ -54,6 +54,11 @@ type BlazarTabBar interface {
 	// This is for compatibility with go-app HTML components.
 	Styles(styles map[string]string) BlazarTabBar
 
+	// TabIndex determines the tabbing sequence of an element within the document navigation.
+	//
+	// This is for compatibility with go-app HTML components.
+	TabIndex(tabIndex int) BlazarTabBar
+
 	// Title provides additional information about an element, typically displayed as a tooltip.
 	//
 	// This is for compatibility with go-app HTML components.

@@ -208,11 +208,6 @@ func (c *blazarInput[T]) Render() app.UI {
 		}
 	}
 
-	disabledClass := ""
-	if c.IDisabled {
-		disabledClass = "blazar-input-wrapper--disabled"
-	}
-
 	outlineClass := ""
 	if c.IOutline {
 		outlineClass = "blazar-input-wrapper--outline"
@@ -222,7 +217,8 @@ func (c *blazarInput[T]) Render() app.UI {
 
 	var finalElement app.UI
 	finalElement = InputWrapper().
-		Class("blazar-input", disabledClass, outlineClass).
+		Class("blazar-input", outlineClass).
+		Disabled(c.IDisabled).
 		Label(c.ILabel).
 		Body(
 			app.If(c.IPrefix != "", func() app.UI {

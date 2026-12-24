@@ -14,6 +14,7 @@ type MixHTML struct {
 	IData       map[string]any
 	IID         string
 	IStyles     map[string]string
+	ITabIndex   int
 	ITitle      string
 }
 
@@ -56,6 +57,10 @@ func (c *MixHTML) MixStyles(styles map[string]string) {
 	for name, value := range styles {
 		c.MixStyle(name, value)
 	}
+}
+
+func (c *MixHTML) MixTabIndex(tabIndex int) {
+	c.ITabIndex = tabIndex
 }
 
 func (c *MixHTML) MixTitle(title string) {
@@ -250,6 +255,35 @@ func (c *MixHTML) Wrap(element app.UI) app.UI {
 			}
 			methodValue.Call(reflectOptions)
 		}
+	}()
+
+	// TabIndex
+	func() {
+		methodValue := elementValue.MethodByName("TabIndex")
+		if !methodValue.IsValid() {
+			slog.WarnContext(context.TODO(), "mixHTML: Wrap: Method 'TabIndex' is not valid", "element", element)
+			return
+		}
+		if methodValue.IsZero() {
+			slog.WarnContext(context.TODO(), "mixHTML: Wrap: Method 'TabIndex' not found", "element", element)
+			return
+		}
+		//slog.Debug("Wrap", "methodValue", methodValue)
+		methodType := methodValue.Type()
+		if methodType.NumIn() != 1 {
+			slog.WarnContext(context.TODO(), "mixHTML: Wrap: Method 'TabIndex' has wrong number of arguments", "element", element, "methodType", methodType)
+			return
+		}
+		in1 := methodType.In(0)
+		if in1 != reflect.TypeFor[int]() {
+			slog.WarnContext(context.TODO(), "mixHTML: Wrap: Method 'TabIndex' has wrong type for first argument", "element", element, "in1", in1.String())
+			return
+		}
+
+		reflectOptions := []reflect.Value{
+			reflect.ValueOf(c.ITabIndex),
+		}
+		methodValue.Call(reflectOptions)
 	}()
 
 	// Title

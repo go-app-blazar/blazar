@@ -15,6 +15,9 @@ type BlazarBreadcrumbBar interface {
 	// This is for compatibility with go-app HTML components.
 	Attr(name string, value any) BlazarBreadcrumbBar
 
+	// Breadcrumbs sets the breadcrumbs for the bar.
+	Breadcrumbs(breadcrumbs ...BreadcrumbItem) BlazarBreadcrumbBar
+
 	// Class assigns one or more classnames to an element, linking it to styles defined in a stylesheet.
 	// This can be called multiple times to assign multiple classnames.
 	//
@@ -37,6 +40,11 @@ type BlazarBreadcrumbBar interface {
 	// This is for compatibility with go-app HTML components.
 	ID(id string) BlazarBreadcrumbBar
 
+	// NoFinalLink sets whether or not the final breadcrumb should be a link.
+	//
+	// If this is true, then the final breadcrumb will not have a link, regardless of whether or not it has a To value.
+	NoFinalLink(value bool) BlazarBreadcrumbBar
+
 	// Observe adds values to the list of values to observe.
 	//
 	// If any of these values change, the component will be re-rendered.
@@ -54,12 +62,15 @@ type BlazarBreadcrumbBar interface {
 	// This is for compatibility with go-app HTML components.
 	Styles(styles map[string]string) BlazarBreadcrumbBar
 
+	// TabIndex determines the tabbing sequence of an element within the document navigation.
+	//
+	// This is for compatibility with go-app HTML components.
+	TabIndex(tabIndex int) BlazarBreadcrumbBar
+
 	// Title provides additional information about an element, typically displayed as a tooltip.
 	//
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarBreadcrumbBar
-
-	Breadcrumbs(breadcrumbs ...BreadcrumbItem) BlazarBreadcrumbBar
 
 	Render() app.UI
 }

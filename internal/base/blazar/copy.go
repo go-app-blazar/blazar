@@ -69,13 +69,8 @@ func (c *blazarCopy) Render() app.UI {
 		slog.DebugContext(context.TODO(), "blazarCopy: Render", "value", c.IValue)
 	}
 
-	disabledClass := ""
-	if c.IDisabled {
-		disabledClass = "disabled"
-	}
-
 	element := app.Div().
-		Class("blazar-copy", disabledClass).
+		Class("blazar-copy").
 		Body(
 			app.Div().
 				Class("blazar-copy__wrapper").
@@ -98,6 +93,11 @@ func (c *blazarCopy) Render() app.UI {
 					}),
 				),
 		)
+	if c.IDisabled {
+		element = element.
+			Attr("aria-disabled", "true").
+			TabIndex(-1)
+	}
 
 	var finalElement app.UI
 	finalElement = c.MixHTML.Wrap(element)
