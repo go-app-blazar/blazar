@@ -21,6 +21,9 @@ const (
 )
 
 // Autocrumbs returns a list of breadcrumb items for the active route.
+//
+// This should be called in the `OnNav` method of the layout component.
+// Save the results to a private variable and use them in the `Render` method.
 func Autocrumbs(ctx app.Context) []BreadcrumbItem {
 	activeRoute := router.GetActiveRoute(ctx)
 	if debugAutocrumbs {
@@ -68,7 +71,7 @@ func Autocrumbs(ctx app.Context) []BreadcrumbItem {
 				slog.DebugContext(ctx.Context, "Autocrumbs: Current path has a route.", "pathCount", pathCount, "currentPath", currentPath, "route", route)
 			}
 			if route.Meta[RouteMetaAutocrumbs] != "true" {
-				break
+				continue
 			}
 
 			icon := route.Meta[RouteMetaIcon]

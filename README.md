@@ -63,6 +63,9 @@ This will register the HTML properties appropriately.
 ### `mix.MixLayoutComponent`
 Embed `mix.MixLayoutComponent` if your component needs to implement `router.Layout`.
 
+### `mix.Observer`
+Embed `mix.Observer` to grant your component an `Observe` method that can be used to make sure that your component is updated when any value passed to `Observe` changes.
+
 ## Usage
 
 Once done, you can add your plugin to your Blazar app.
