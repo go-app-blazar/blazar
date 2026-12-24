@@ -102,12 +102,20 @@ func Routes() []router.Route {
 						},
 						{
 							Path: "/tab1",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Tab 1",
+								blazar.RouteMetaIcon:  tabler.IconFilledCircleNumber1,
+							},
 							Component: func() app.Composer {
 								return &LayoutTab1Page{}
 							},
 						},
 						{
 							Path: "/tab2",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Tab 2",
+								blazar.RouteMetaIcon:  tabler.IconFilledCircleNumber2,
+							},
 							Component: func() app.Composer {
 								return &LayoutTab2Page{}
 							},
