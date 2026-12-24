@@ -38,13 +38,13 @@ func (c *AppBarPage) Render() app.UI {
 				IconFunction(func(ctx app.Context) {
 					blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
 				}).
-				HeadlineText("App Bar with default icon"),
+				HeadlineText("App Bar with menu icon"),
 			blazar.AppBar().
 				Icon(tabler.IconFilledMenu2).
 				IconFunction(func(ctx app.Context) {
 					blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
 				}).
-				HeadlineText("App Bar with default icon and trailer").
+				HeadlineText("App Bar with menu icon and trailer").
 				TrailerBody(
 					app.Div().Text("Trailer"),
 				),
@@ -53,8 +53,28 @@ func (c *AppBarPage) Render() app.UI {
 				IconFunction(func(ctx app.Context) {
 					blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
 				}).
-				HeadlineText("App Bar with default icon, subtitle, and trailer").
+				HeadlineText("App Bar with menu icon, subtitle, and trailer").
 				SubtitleText("Subtitle text").
+				TrailerBody(
+					app.Div().Text("Trailer"),
+				),
+			blazar.AppBar().
+				Icon(tabler.IconFilledMenu2).
+				IconFunction(func(ctx app.Context) {
+					blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Icon clicked"))
+				}).
+				HeadlineBody(
+					blazar.Icon().
+						Icon(tabler.IconOutlineSuperscript),
+					app.Text(" "),
+					app.Text("App Bar with menu icon, subtitle, and trailer (using bodies insetad of text)"),
+				).
+				SubtitleBody(
+					blazar.Icon().
+						Icon(tabler.IconOutlineSubscript),
+					app.Text(" "),
+					app.Text("Subtitle text"),
+				).
 				TrailerBody(
 					app.Div().Text("Trailer"),
 				),

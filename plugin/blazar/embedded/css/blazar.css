@@ -605,8 +605,6 @@ a.blazar-item {
 			position-anchor: --blazar-main-layout-drawer-anchor;
 			top: anchor(top);
 			min-height: anchor-size(height);
-			height: anchor-size(height);
-			max-height: anchor-size(height);
 
 			overflow: auto;
 			overscroll-behavior: contain;
@@ -619,6 +617,15 @@ a.blazar-item {
 
 				overflow: hidden;
 				overscroll-behavior: contain;
+			}
+		}
+	}
+
+	&.blazar-main-layout--fullscreen {
+		.blazar-main-layout__drawer {
+			&[popover] {
+				height: anchor-size(height);
+				max-height: anchor-size(height);
 			}
 		}
 	}

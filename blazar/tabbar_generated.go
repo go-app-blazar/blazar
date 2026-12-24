@@ -80,7 +80,7 @@ func (c *blazarTabBar) Render() app.UI {
 							Label(c.ITabs[i].Label).
 							To(c.ITabs[i].To).
 							Value(c.ITabs[i].Value).
-							Active(c.ITabs[i].Value == *c.bindValue).
+							Active(*c.bindValue != "" && c.ITabs[i].Value == *c.bindValue).
 							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
 								if c.bindValue != nil {
 									*c.bindValue = c.ITabs[i].Value
