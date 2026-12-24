@@ -9,9 +9,11 @@ import (
 )
 
 const (
-	DebugAll           = "all"    // Overall debugging for everything.
-	DebugRouter        = "blazar" // Debugging for this package.
+	DebugAll    = "all"    // Overall debugging for everything.
+	DebugRouter = "blazar" // Debugging for this package.
+
 	DebugAppBar        = "blazar.appbar"
+	DebugAutocrumbs    = "blazar.autocrumbs"
 	DebugBreadcrumbBar = "blazar.breadcrumbbar"
 	DebugButton        = "blazar.button"
 	DebugCard          = "blazar.card"
@@ -37,6 +39,7 @@ const (
 
 var (
 	debugAppBar        bool = false // debugAppBar toggles debug logging for AppBar.
+	debugAutocrumbs    bool = false // debugAutocrumbs toggles debug logging for Autocrumbs.
 	debugBreadcrumbBar bool = false // debugBreadcrumbBar toggles debug logging for BreadcrumbBar.
 	debugButton        bool = false // debugButton toggles debug logging for Button.
 	debugCard          bool = false // debugCard toggles debug logging for Card.
@@ -90,6 +93,7 @@ func Debug(value string) {
 		switch part {
 		case DebugAll, DebugRouter:
 			debugAppBar = debug
+			debugAutocrumbs = debug
 			debugBreadcrumbBar = debug
 			debugButton = debug
 			debugCard = debug
@@ -112,6 +116,8 @@ func Debug(value string) {
 			debugTable = debug
 		case DebugAppBar:
 			debugAppBar = debug
+		case DebugAutocrumbs:
+			debugAutocrumbs = debug
 		case DebugBreadcrumbBar:
 			debugBreadcrumbBar = debug
 		case DebugButton:

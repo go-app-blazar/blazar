@@ -11,10 +11,16 @@ type Layout struct {
 	app.Compo
 	router.LayoutComponent
 
+	crumbs     []blazar.BreadcrumbItem
 	fullscreen bool
 }
 
 var _ router.Layout = (*Layout)(nil)
+var _ app.Navigator = (*Layout)(nil)
+
+func (c *Layout) OnNav(ctx app.Context) {
+	c.crumbs = blazar.Autocrumbs(ctx)
+}
 
 func (c *Layout) Render() app.UI {
 	return blazar.MainLayout().
@@ -38,6 +44,10 @@ func (c *Layout) Render() app.UI {
 							c.fullscreen = !c.fullscreen
 						}),
 				),
+		).
+		SubtitleBody(
+			blazar.BreadcrumbBar().
+				Breadcrumbs(c.crumbs...),
 		).
 		DrawerBody(
 			app.Div().

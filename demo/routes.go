@@ -1,7 +1,9 @@
 package demo
 
 import (
+	"github.com/go-app-blazar/blazar/blazar"
 	"github.com/go-app-blazar/router"
+	"github.com/go-app-blazar/tabler-font"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
@@ -12,9 +14,16 @@ func Routes() []router.Route {
 			Layout: func() router.Layout {
 				return &Layout{}
 			},
+			Meta: map[string]string{
+				blazar.RouteMetaAutocrumbs: "true",
+			},
 			Children: []router.Route{
 				{
 					Path: "/",
+					Meta: map[string]string{
+						blazar.RouteMetaTitle: "Home",
+						blazar.RouteMetaIcon:  tabler.IconOutlineHome,
+					},
 					Component: func() app.Composer {
 						return &IndexPage{}
 					},
@@ -88,7 +97,19 @@ func Routes() []router.Route {
 						{
 							Path: "/",
 							Component: func() app.Composer {
-								return &IndexPage{}
+								return &LayoutIndexPage{}
+							},
+						},
+						{
+							Path: "/tab1",
+							Component: func() app.Composer {
+								return &LayoutTab1Page{}
+							},
+						},
+						{
+							Path: "/tab2",
+							Component: func() app.Composer {
+								return &LayoutTab2Page{}
 							},
 						},
 					},

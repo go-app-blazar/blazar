@@ -34,7 +34,7 @@ func (c *blazarTab) OnNav(ctx app.Context) {
 		activeRoute := router.GetActiveRoute(ctx)
 		matchingRoute := router.GetRoute(ctx, c.ITo)
 		if matchingRoute != nil {
-			slog.DebugContext(ctx, "Tab: OnNav.", "ITo", c.ITo, "matchingRoute", matchingRoute.Path, "activeRoute", activeRoute.Path)
+			slog.DebugContext(ctx, "Tab: OnNav.", "ITo", c.ITo, "matchingRoute", matchingRoute.Path, "activeRoute", activeRoute.Path, "match", activeRoute.Path == matchingRoute.Path)
 			c.routeActive = (activeRoute.Path == matchingRoute.Path)
 		}
 	}
@@ -70,7 +70,7 @@ func (c *blazarTab) Render() app.UI {
 	finalTab = app.A().
 		Class("blazar-tab").
 		Class(func() string {
-			if c.IActive {
+			if c.IActive || c.routeActive {
 				return "blazar-tab--active"
 			}
 			return ""
