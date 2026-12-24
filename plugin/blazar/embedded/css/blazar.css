@@ -586,6 +586,14 @@ a.blazar-item {
 	}
 
 	.blazar-main-layout__drawer {
+		box-sizing: border-box;
+		padding: 1em;
+		min-width: 150px;
+
+		@media print {
+			display: none !important;
+		}
+
 		&[popover] {
 			z-index: 1000;
 
@@ -597,6 +605,8 @@ a.blazar-item {
 			position-anchor: --blazar-main-layout-drawer-anchor;
 			top: anchor(top);
 			min-height: anchor-size(height);
+			height: anchor-size(height);
+			max-height: anchor-size(height);
 
 			overflow: auto;
 			overscroll-behavior: contain;
@@ -640,15 +650,6 @@ a.blazar-item {
 		overflow-x: auto;
 
 		anchor-name: --blazar-main-layout-drawer-anchor;
-	}
-
-	.blazar-main-layout__drawer {
-		padding: 1em;
-		min-width: 150px;
-
-		@media print {
-			display: none !important;
-		}
 	}
 
 	.blazar-main-layout__content {
