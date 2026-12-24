@@ -77,14 +77,10 @@ func (c *blazarSelect) Render() app.UI {
 		slog.DebugContext(context.TODO(), "blazarSelect: Render", "label", c.ILabel, "allowedValues", c.IAllowedValues, "selectedValue", c.ISelectedValue, "bindSelectedValue", c.BindSelectedValue)
 	}
 
-	disabledClass := ""
-	if c.IDisabled {
-		disabledClass = "blazar-input-wrapper--disabled"
-	}
-
 	var finalElement app.UI
 	finalElement = InputWrapper().
-		Class("blazar-select", disabledClass, "blazar-input-wrapper--outline").
+		Class("blazar-select", "blazar-input-wrapper--outline").
+		Disabled(c.IDisabled).
 		Label(c.ILabel).
 		Body(
 			c.MixEvents.Wrap(

@@ -77,11 +77,6 @@ func (c *blazarCheckbox) Render() app.UI {
 		checkedClass = "checked"
 	}
 
-	disabledClass := ""
-	if c.IDisabled {
-		disabledClass = "blazar-checkbox--disabled"
-	}
-
 	iconName := tabler.IconOutlineSquare
 	if checked {
 		iconName = tabler.IconFilledSquareCheck
@@ -124,14 +119,19 @@ func (c *blazarCheckbox) Render() app.UI {
 		})
 	}
 
-	var finalElement app.UI
-	finalElement = InputWrapper().
-		Class("blazar-checkbox", checkedClass, disabledClass).
+	inputElement := InputWrapper().
+		Class("blazar-checkbox", checkedClass).
 		Label(c.ILabel).
 		Body(
 			icon,
 		)
+	if c.IDisabled {
+		inputElement = inputElement.
+			Attr("aria-disabled", "true").
+			TabIndex(-1)
+	}
 
+	var finalElement app.UI = inputElement
 	finalElement = c.MixHTML.Wrap(finalElement)
 
 	return finalElement

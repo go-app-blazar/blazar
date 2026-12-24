@@ -86,11 +86,6 @@ func (c *blazarButton) To(to string) BlazarButton {
 }
 
 func (c *blazarButton) Render() app.UI {
-	disabledClass := ""
-	if c.IDisabled {
-		disabledClass = "blazar-button--disabled"
-	}
-
 	flatClass := ""
 	if c.IFlat {
 		flatClass = "blazar-button--flat"
@@ -136,11 +131,9 @@ func (c *blazarButton) Render() app.UI {
 			Body(body...)
 	}
 
-	classes := []string{"blazar-button", disabledClass, roundClass, flatClass, outlineClass}
-
 	var element app.HTMLSpan
 	element = app.Span().
-		Class(classes...).
+		Class("blazar-button", roundClass, flatClass, outlineClass).
 		TabIndex(0).
 		Role("button").
 		Body(innerElement).
@@ -154,8 +147,14 @@ func (c *blazarButton) Render() app.UI {
 				e.PreventDefault()
 			}
 		}))
+	if c.IDisabled {
+		element = element.
+			Attr("aria-disabled", "true").
+			TabIndex(-1)
+	}
 	if c.IAutoFocus {
-		element = element.Attr("autofocus", "true")
+		element = element.
+			Attr("autofocus", "true")
 	}
 
 	var finalElement app.UI

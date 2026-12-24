@@ -166,6 +166,11 @@ a.blazar-breadcrumb {
 
 	gap: 0.5em;
 
+	&[aria-disabled="true"] {
+		cursor: default !important;
+		color: inherit !important;
+	}
+
 	.blazar-breadcrumb__icon {}
 
 	.blazar-breadcrumb__name {}
@@ -193,7 +198,7 @@ a.blazar-breadcrumb {
 		color: inherit !important;
 	}
 
-	&:hover:not(.blazar-button--disabled) {
+	&:hover:not([aria-disabled="true"]) {
 		opacity: 0.7;
 	}
 
@@ -202,7 +207,7 @@ a.blazar-breadcrumb {
 		color: var(--color);
 	}
 
-	&.blazar-button--flat:hover:not(.blazar-button--disabled) {
+	&.blazar-button--flat:hover:not([aria-disabled="true"]) {
 		background-color: color-mix(in srgb, var(--color) 10%, transparent);
 	}
 
@@ -212,7 +217,7 @@ a.blazar-breadcrumb {
 		border-color: var(--color);
 	}
 
-	&.blazar-button--outline:hover:not(.blazar-button--disabled) {
+	&.blazar-button--outline:hover:not([aria-disabled="true"]) {
 		background-color: color-mix(in srgb, var(--color) 10%, transparent);
 	}
 
@@ -220,13 +225,13 @@ a.blazar-breadcrumb {
 		border-radius: 50%;
 	}
 
-	&.blazar-button--disabled {
+	&[aria-disabled="true"] {
 		filter: opacity(0.3);
 		cursor: default !important;
 		user-select: none !important;
 	}
 
-	&.blazar-button--disabled a {
+	&[aria-disabled="true"] a {
 		cursor: not-allowed !important;
 		user-select: none !important;
 	}
@@ -293,12 +298,14 @@ a.blazar-breadcrumb {
 	.blazar-card__body {}
 }
 
-.blazar-checkbox.blazar-checkbox--disabled {
-	filter: opacity(0.3);
-}
+.blazar-checkbox {
+	&[aria-disabled="true"] {
+		filter: opacity(0.3);
+	}
 
-.blazar-checkbox.checked .blazar-checkbox__icon {
-	color: var(--blazar-theme-primary);
+	&.checked .blazar-checkbox__icon {
+		color: var(--blazar-theme-primary);
+	}
 }
 
 .blazar-collapse {
@@ -336,7 +343,7 @@ a.blazar-breadcrumb {
 .blazar-copy {
 	cursor: copy;
 
-	&.disabled {
+	&[aria-disabled="true"] {
 		cursor: initial;
 	}
 
@@ -392,7 +399,7 @@ a.blazar-breadcrumb {
 	flex-direction: column;
 	gap: 0.5em;
 
-	&.blazar-input-wrapper--disabled {
+	&[aria-disabled="true"] {
 		filter: opacity(0.3);
 	}
 

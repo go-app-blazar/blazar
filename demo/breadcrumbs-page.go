@@ -28,6 +28,10 @@ func (c *BreadcrumbsPage) Render() app.UI {
 		Body(
 			blazar.Snackbar().
 				Observe("snackbar-message"),
+			app.P().
+				Body(
+					app.Text("No links are present in these breadcrumbs."),
+				),
 			blazar.BreadcrumbBar().
 				Breadcrumbs(
 					blazar.BreadcrumbItem{
@@ -59,6 +63,47 @@ func (c *BreadcrumbsPage) Render() app.UI {
 							blazar.BreadcrumbItem{
 								Icon:  tabler.IconFilledCircleNumber2,
 								Label: "Breadcrumb 2",
+							},
+						),
+				),
+			app.P().
+				Body(
+					app.Text("These breadcrumbs have links."),
+				),
+			blazar.AppBar().
+				HeadlineBody(
+					blazar.BreadcrumbBar().
+						Breadcrumbs(
+							blazar.BreadcrumbItem{
+								Icon:  tabler.IconOutlineHome,
+								Label: "Blazar Demo",
+								To:    "/",
+							},
+							blazar.BreadcrumbItem{
+								Icon:  tabler.IconOutlineMenu2,
+								Label: "App Bar",
+								To:    "/app-bar",
+							},
+						),
+				),
+			app.P().
+				Body(
+					app.Text("These breadcrumbs have links (but NoFinalLink is true)."),
+				),
+			blazar.AppBar().
+				HeadlineBody(
+					blazar.BreadcrumbBar().
+						NoFinalLink(true).
+						Breadcrumbs(
+							blazar.BreadcrumbItem{
+								Icon:  tabler.IconOutlineHome,
+								Label: "Blazar Demo",
+								To:    "/",
+							},
+							blazar.BreadcrumbItem{
+								Icon:  tabler.IconOutlineMenu2,
+								Label: "App Bar",
+								To:    "/app-bar",
 							},
 						),
 				),

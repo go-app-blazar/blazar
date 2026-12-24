@@ -189,7 +189,9 @@ func (c *ButtonPage) Render() app.UI {
 						blazar.Button().
 							Label("Auto Focus").
 							AutoFocus(true).
-							OnClick(clickFunction),
+							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+								blazar.SendSnackbarMessage(ctx, "snackbar-message", blazar.SnackbarMessage().Duration(1*time.Second).Text("Auto-focused button clicked"))
+							}),
 					),
 				),
 		)

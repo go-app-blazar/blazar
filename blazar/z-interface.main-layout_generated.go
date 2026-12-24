@@ -82,6 +82,11 @@ type BlazarMainLayout interface {
 	// SubtitleText sets the text for the subtitle of the main layout.
 	SubtitleText(text string) BlazarMainLayout
 
+	// TabIndex determines the tabbing sequence of an element within the document navigation.
+	//
+	// This is for compatibility with go-app HTML components.
+	TabIndex(tabIndex int) BlazarMainLayout
+
 	// Title provides additional information about an element, typically displayed as a tooltip.
 	//
 	// This is for compatibility with go-app HTML components.

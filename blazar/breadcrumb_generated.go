@@ -40,10 +40,9 @@ func (c *blazarBreadcrumb) To(to string) BlazarBreadcrumb {
 }
 
 func (c *blazarBreadcrumb) Render() app.UI {
-	var finalBreadcrumb app.UI
-	finalBreadcrumb = app.A().
+
+	element := app.A().
 		Class("blazar-breadcrumb").
-		Href(c.ITo).
 		Body(
 			app.If(c.IIcon != "", func() app.UI {
 				return Icon().
@@ -54,7 +53,16 @@ func (c *blazarBreadcrumb) Render() app.UI {
 				Class("blazar-breadcrumb__name").
 				Text(c.ILabel),
 		)
+	if c.ITo != "" {
+		element = element.
+			Href(c.ITo)
+	} else {
+		element = element.
+			Aria("disabled", "true").
+			TabIndex(-1)
+	}
 
+	var finalBreadcrumb app.UI = element
 	finalBreadcrumb = c.MixHTML.Wrap(finalBreadcrumb)
 	finalBreadcrumb = c.MixEvents.Wrap(finalBreadcrumb)
 

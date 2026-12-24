@@ -63,6 +63,14 @@ func (c *blazarBreadcrumb) Styles(styles map[string]string) BlazarBreadcrumb {
 	return c
 }
 
+// TabIndex determines the tabbing sequence of an element within the document navigation.
+//
+// This is for compatibility with go-app HTML components.
+func (c *blazarBreadcrumb) TabIndex(tabIndex int) BlazarBreadcrumb {
+	c.MixTabIndex(tabIndex)
+	return c
+}
+
 // Title provides additional information about an element, typically displayed as a tooltip.
 //
 // This is for compatibility with go-app HTML components.

@@ -49,6 +49,11 @@ type BlazarCard interface {
 	// This is for compatibility with go-app HTML components.
 	Styles(styles map[string]string) BlazarCard
 
+	// TabIndex determines the tabbing sequence of an element within the document navigation.
+	//
+	// This is for compatibility with go-app HTML components.
+	TabIndex(tabIndex int) BlazarCard
+
 	// Title provides additional information about an element, typically displayed as a tooltip.
 	//
 	// This is for compatibility with go-app HTML components.
