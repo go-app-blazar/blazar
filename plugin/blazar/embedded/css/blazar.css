@@ -163,6 +163,7 @@ a.blazar-breadcrumb {
 	flex-direction: row;
 	align-items: center;
 	cursor: pointer;
+	text-wrap: nowrap;
 
 	gap: 0.5em;
 
@@ -605,6 +606,7 @@ a.blazar-item {
 			position-anchor: --blazar-main-layout-drawer-anchor;
 			top: anchor(top);
 			min-height: anchor-size(height);
+			max-height: calc(100dvh - anchor-size(height));
 
 			overflow: auto;
 			overscroll-behavior: contain;
@@ -814,6 +816,7 @@ a.blazar-tab {
 	align-items: center;
 	padding: 0.5em;
 	cursor: pointer;
+	text-wrap: nowrap;
 
 	border-bottom: 2px solid transparent;
 
