@@ -71,7 +71,7 @@ func Routes() []router.Route {
 										blazar.RouteMetaTitle: "Sub Layout",
 									},
 									Component: func() app.Composer {
-										return &SubLayoutIndexPage{}
+										return &AutoIndexPage{}
 									},
 								},
 								{

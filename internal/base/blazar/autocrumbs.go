@@ -2,7 +2,6 @@ package blazar
 
 import (
 	"log/slog"
-	"os"
 	"path"
 	"slices"
 	"strings"
@@ -17,11 +16,17 @@ const (
 	RouteMetaTitle      = "title"
 )
 
-// Autocrumbs returns a list of breadcrumb items for the active route.
-//
-// This should be called in the `OnNav` method of the layout component.
-// Save the results to a private variable and use them in the `Render` method.
-func Autocrumbs(ctx app.Context) []BreadcrumbItem {
+// AutocrumbsGenerator is a breadcrumb item generator for the active route.
+type AutocrumbsGenerator struct {
+	// TODO: Add any options here.
+}
+
+// Autocrumbs returns a breadcrumb item generator for the active route.
+func Autocrumbs() *AutocrumbsGenerator {
+	return &AutocrumbsGenerator{}
+}
+
+func (g *AutocrumbsGenerator) Items(ctx app.Context) []BreadcrumbItem {
 	activeRoute := router.GetActiveRoute(ctx)
 	if debugAutocrumbs {
 		slog.DebugContext(ctx.Context, "Autocrumbs: Called.", "activeRoute", activeRoute)
@@ -78,8 +83,8 @@ func Autocrumbs(ctx app.Context) []BreadcrumbItem {
 			}
 
 			crumb := BreadcrumbItem{
-				Icon:  interpolateVariables(icon, activeRoute.Variables),
-				Label: interpolateVariables(title, activeRoute.Variables),
+				Icon:  activeRoute.InterpolateVariables(icon),
+				Label: activeRoute.InterpolateVariables(title),
 				To:    currentPath,
 			}
 			crumbs = append(crumbs, crumb)
@@ -87,10 +92,4 @@ func Autocrumbs(ctx app.Context) []BreadcrumbItem {
 	}
 
 	return crumbs
-}
-
-func interpolateVariables(input string, variables map[string]string) string {
-	return os.Expand(input, func(name string) string {
-		return variables[name]
-	})
 }

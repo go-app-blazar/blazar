@@ -11,6 +11,7 @@ const (
 
 	DebugAppBar        = "blazar.appbar"
 	DebugAutocrumbs    = "blazar.autocrumbs"
+	DebugAutomenu      = "blazar.automenu"
 	DebugBreadcrumbBar = "blazar.breadcrumbbar"
 	DebugButton        = "blazar.button"
 	DebugCard          = "blazar.card"
@@ -23,6 +24,7 @@ const (
 	DebugInput         = "blazar.input"
 	DebugItem          = "blazar.item"
 	DebugMainLayout    = "blazar.mainlayout"
+	DebugMenu          = "blazar.menu"
 	DebugMultiselect   = "blazar.multiselect"
 	DebugPage          = "blazar.page"
 	DebugSelect        = "blazar.select"
@@ -37,6 +39,7 @@ const (
 var (
 	debugAppBar        bool = false // debugAppBar toggles debug logging for AppBar.
 	debugAutocrumbs    bool = false // debugAutocrumbs toggles debug logging for Autocrumbs.
+	debugAutomenu      bool = false // debugAutomenu toggles debug logging for Automenu.
 	debugBreadcrumbBar bool = false // debugBreadcrumbBar toggles debug logging for BreadcrumbBar.
 	debugButton        bool = false // debugButton toggles debug logging for Button.
 	debugCard          bool = false // debugCard toggles debug logging for Card.
@@ -49,6 +52,7 @@ var (
 	debugInput         bool = false // debugInput toggles debug logging for Input.
 	debugItem          bool = false // debugItem toggles debug logging for Item.
 	debugMainLayout    bool = false // debugMainLayout toggles debug logging for MainLayout.
+	debugMenu          bool = false // debugMenu toggles debug logging for Menu.
 	debugMultiselect   bool = false // debugMultiselect toggles debug logging for Multiselect.
 	debugPage          bool = false // debugPage toggles debug logging for Page.
 	debugSelect        bool = false // debugSelect toggles debug logging for Select.
@@ -91,6 +95,7 @@ func Debug(value string) {
 		case DebugAll, DebugRouter:
 			debugAppBar = debug
 			debugAutocrumbs = debug
+			debugAutomenu = debug
 			debugBreadcrumbBar = debug
 			debugButton = debug
 			debugCard = debug
@@ -102,6 +107,7 @@ func Debug(value string) {
 			debugInputWrapper = debug
 			debugItem = debug
 			debugMainLayout = debug
+			debugMenu = debug
 			debugMultiselect = debug
 			debugPage = debug
 			debugSelect = debug
@@ -115,6 +121,8 @@ func Debug(value string) {
 			debugAppBar = debug
 		case DebugAutocrumbs:
 			debugAutocrumbs = debug
+		case DebugAutomenu:
+			debugAutomenu = debug
 		case DebugBreadcrumbBar:
 			debugBreadcrumbBar = debug
 		case DebugButton:
@@ -139,6 +147,8 @@ func Debug(value string) {
 			debugItem = debug
 		case DebugMainLayout:
 			debugMainLayout = debug
+		case DebugMenu:
+			debugMenu = debug
 		case DebugMultiselect:
 			debugMultiselect = debug
 		case DebugPage:

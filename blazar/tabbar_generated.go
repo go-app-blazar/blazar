@@ -12,16 +12,25 @@ import (
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
+type TabGenerator interface {
+	Items(ctx app.Context) []TabItem
+}
+
 type blazarTabBar struct {
 	app.Compo
 	mix.MixHTML
 	mix.MixObserver
 
+	IAuto        TabGenerator
 	IInlineLabel bool
 	ITabs        []TabItem
 
+	autotabs  []TabItem
 	bindValue *string
 }
+
+var _ app.Mounter = (*blazarTabBar)(nil)
+var _ app.Navigator = (*blazarTabBar)(nil)
 
 func TabBar() BlazarTabBar {
 	return &blazarTabBar{
@@ -35,6 +44,24 @@ type TabItem struct {
 	Label string
 	To    string
 	Value string
+}
+
+func (c *blazarTabBar) OnMount(ctx app.Context) {
+	if c.IAuto != nil {
+		c.autotabs = c.IAuto.Items(ctx)
+	}
+	if debugTabBar {
+		slog.DebugContext(ctx.Context, "TabBar: OnMount.", "IAuto", c.IAuto, "ITabs", len(c.ITabs), "autotabs", len(c.autotabs))
+	}
+}
+
+func (c *blazarTabBar) OnNav(ctx app.Context) {
+	if c.IAuto != nil {
+		c.autotabs = c.IAuto.Items(ctx)
+	}
+	if debugTabBar {
+		slog.DebugContext(ctx.Context, "TabBar: OnNav.", "IAuto", c.IAuto, "ITabs", len(c.ITabs), "autotabs", len(c.autotabs))
+	}
 }
 
 func (c *blazarTabBar) BindValue(value *string) BlazarTabBar {
@@ -61,36 +88,47 @@ func (c *blazarTabBar) Render() app.UI {
 		slog.DebugContext(context.TODO(), "TabBar: Render")
 	}
 
-	var finalElement app.UI
-	finalElement = app.Div().
+	var tabs []TabItem
+	if c.IAuto != nil {
+		tabs = c.autotabs
+	} else {
+		tabs = c.ITabs
+	}
+
+	var body []app.UI
+	for _, tab := range tabs {
+		element := Tab().
+			Class(func() string {
+				if c.IInlineLabel {
+					return "blazar-tab--inline-label"
+				}
+				return ""
+			}()).
+			Icon(tab.Icon).
+			Label(tab.Label).
+			To(tab.To).
+			Value(tab.Value).
+			Active(*c.bindValue != "" && tab.Value == *c.bindValue).
+			OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+				if c.bindValue != nil {
+					*c.bindValue = tab.Value
+				}
+				ctx.Update()
+			})
+		body = append(body, element)
+	}
+
+	element := app.Div().
 		Class("blazar-tabbar").
 		Body(
 			app.Div().
 				Class("blazar-tabbar__tabs").
 				Body(
-					app.Range(c.ITabs).Slice(func(i int) app.UI {
-						return Tab().
-							Class(func() string {
-								if c.IInlineLabel {
-									return "blazar-tab--inline-label"
-								}
-								return ""
-							}()).
-							Icon(c.ITabs[i].Icon).
-							Label(c.ITabs[i].Label).
-							To(c.ITabs[i].To).
-							Value(c.ITabs[i].Value).
-							Active(*c.bindValue != "" && c.ITabs[i].Value == *c.bindValue).
-							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
-								if c.bindValue != nil {
-									*c.bindValue = c.ITabs[i].Value
-								}
-								ctx.Update()
-							})
-					}),
+					body...,
 				),
 		)
 
+	var finalElement app.UI = element
 	finalElement = c.MixHTML.Wrap(finalElement)
 
 	return finalElement

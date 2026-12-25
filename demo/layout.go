@@ -41,77 +41,13 @@ func (c *Layout) Render() app.UI {
 		).
 		SubtitleBody(
 			blazar.BreadcrumbBar().
-				Autocrumbs(true),
+				Auto(blazar.Autocrumbs()),
 		).
 		DrawerBody(
-			app.Div().
-				Body(
-					app.B().Text("Layout"),
-					blazar.Item().
-						Label("App Bar").
-						To("/layout/app-bar"),
-					blazar.Item().
-						Label("Breadcrumbs").
-						To("/layout/breadcrumbs"),
-					blazar.Item().
-						Label("Layout").
-						To("/layout/layout"),
-					blazar.Item().
-						Label("Tabs").
-						To("/layout/tabs"),
-
-					app.B().Text("Forms"),
-					blazar.Item().
-						Label("Button").
-						To("/form/button"),
-					blazar.Item().
-						Label("Form").
-						To("/form/form"),
-					blazar.Item().
-						Label("Input").
-						To("/form/input"),
-					blazar.Item().
-						Label("Select").
-						To("/form/select"),
-
-					app.B().Text("Content"),
-					blazar.Item().
-						Label("Card").
-						To("/content/card"),
-					blazar.Item().
-						Label("Collapse").
-						To("/content/collapse"),
-					blazar.Item().
-						Label("Copy").
-						To("/content/copy"),
-					blazar.Item().
-						Label("Icon").
-						To("/content/icon"),
-					blazar.Item().
-						Label("Icon Pack").
-						To("/content/icon-pack"),
-					blazar.Item().
-						Label("Item").
-						To("/content/item"),
-
-					app.B().Text("Data"),
-					blazar.Item().
-						Label("Table").
-						To("/data/table"),
-
-					app.B().Text("Status"),
-					blazar.Item().
-						Label("Media").
-						To("/status/media"),
-					blazar.Item().
-						Label("Progress").
-						To("/status/progress"),
-					blazar.Item().
-						Label("Snackbar").
-						To("/status/snackbar"),
-					blazar.Item().
-						Label("StatusBar").
-						To("/status/statusbar"),
+			blazar.Menu().
+				Auto(blazar.Automenu().
+					RootPath("/").
+					Depth(2),
 				),
 		).
 		Body(c.LayoutView())

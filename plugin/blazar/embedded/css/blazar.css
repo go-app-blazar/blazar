@@ -670,6 +670,12 @@ a.blazar-item {
 	}
 }
 
+.blazar-menu {
+	.blazar-menu {
+		margin-left: 1em;
+	}
+}
+
 .blazar-mixin-dropshadow {
 	box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
 	/* Adds a modern elevation effect */

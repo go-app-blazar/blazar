@@ -68,6 +68,10 @@ type BlazarTabBar interface {
 
 	InlineLabel(inlineLabel bool) BlazarTabBar
 
+	OnMount(ctx app.Context)
+
+	OnNav(ctx app.Context)
+
 	Render() app.UI
 
 	Tabs(tabs ...TabItem) BlazarTabBar

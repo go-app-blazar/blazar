@@ -20,5 +20,9 @@ func (c *IndexPage) Render() app.UI {
 		Body(
 			app.Div().
 				Text("This is a demo of the Blazar package for Go-App."),
+			blazar.Menu().
+				Auto(blazar.Automenu().
+					RootPath("/"),
+				),
 		)
 }
