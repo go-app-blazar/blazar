@@ -81,19 +81,23 @@ func (c *blazarAppBar) Render() app.UI {
 		Class("blazar-app-bar").
 		Style("width", "100%").
 		Body(
-			app.If(!c.INoIcon && c.IIcon != "" && c.IIconFunction != nil, func() app.UI {
-				return app.Div().
-					Class("blazar-app-bar__icon").
-					Body(
-						Icon().
-							Icon(c.IIcon).
-							OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
-								if c.IIconFunction != nil {
-									c.IIconFunction(ctx)
-								}
-							}),
-					)
-			}),
+			app.Div().
+				Style("display", func() string {
+					if !c.INoIcon && c.IIcon != "" && c.IIconFunction != nil {
+						return "block"
+					}
+					return "none"
+				}()).
+				Class("blazar-app-bar__icon").
+				Body(
+					Icon().
+						Icon(c.IIcon).
+						OnClick(func(ctx app.Context, e htmlevent.MouseEvent) {
+							if c.IIconFunction != nil {
+								c.IIconFunction(ctx)
+							}
+						}),
+				),
 			app.Div().
 				Class("blazar-app-bar__content").
 				Body(
