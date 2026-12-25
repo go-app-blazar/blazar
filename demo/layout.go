@@ -16,11 +16,6 @@ type Layout struct {
 }
 
 var _ router.Layout = (*Layout)(nil)
-var _ app.Navigator = (*Layout)(nil)
-
-func (c *Layout) OnNav(ctx app.Context) {
-	c.crumbs = blazar.Autocrumbs(ctx)
-}
 
 func (c *Layout) Render() app.UI {
 	return blazar.MainLayout().
@@ -47,65 +42,74 @@ func (c *Layout) Render() app.UI {
 		).
 		SubtitleBody(
 			blazar.BreadcrumbBar().
-				Breadcrumbs(c.crumbs...),
+				Autocrumbs(true),
 		).
 		DrawerBody(
 			app.Div().
 				Body(
+					app.B().Text("Layout"),
 					blazar.Item().
 						Label("App Bar").
-						To("/app-bar"),
+						To("/layout/app-bar"),
 					blazar.Item().
 						Label("Breadcrumbs").
-						To("/breadcrumbs"),
-					blazar.Item().
-						Label("Button").
-						To("/button"),
-					blazar.Item().
-						Label("Card").
-						To("/card"),
-					blazar.Item().
-						Label("Collapse").
-						To("/collapse"),
-					blazar.Item().
-						Label("Copy").
-						To("/copy"),
-					blazar.Item().
-						Label("Form").
-						To("/form"),
-					blazar.Item().
-						Label("Icon").
-						To("/icon"),
-					blazar.Item().
-						Label("Icon Pack").
-						To("/icon-pack"),
-					blazar.Item().
-						Label("Input").
-						To("/input"),
+						To("/layout/breadcrumbs"),
 					blazar.Item().
 						Label("Layout").
-						To("/layout"),
-					blazar.Item().
-						Label("Media").
-						To("/media"),
-					blazar.Item().
-						Label("Progress").
-						To("/progress"),
-					blazar.Item().
-						Label("Select").
-						To("/select"),
-					blazar.Item().
-						Label("Snackbar").
-						To("/snackbar"),
-					blazar.Item().
-						Label("StatusBar").
-						To("/statusbar"),
+						To("/layout/layout"),
 					blazar.Item().
 						Label("Tabs").
-						To("/tabs"),
+						To("/layout/tabs"),
+
+					app.B().Text("Forms"),
+					blazar.Item().
+						Label("Button").
+						To("/form/button"),
+					blazar.Item().
+						Label("Form").
+						To("/form/form"),
+					blazar.Item().
+						Label("Input").
+						To("/form/input"),
+					blazar.Item().
+						Label("Select").
+						To("/form/select"),
+
+					app.B().Text("Content"),
+					blazar.Item().
+						Label("Card").
+						To("/content/card"),
+					blazar.Item().
+						Label("Collapse").
+						To("/content/collapse"),
+					blazar.Item().
+						Label("Copy").
+						To("/content/copy"),
+					blazar.Item().
+						Label("Icon").
+						To("/content/icon"),
+					blazar.Item().
+						Label("Icon Pack").
+						To("/content/icon-pack"),
+
+					app.B().Text("Data"),
 					blazar.Item().
 						Label("Table").
-						To("/table"),
+						To("/data/table"),
+
+					app.B().Text("Status"),
+					blazar.Item().
+						Label("Media").
+						To("/status/media"),
+					blazar.Item().
+						Label("Progress").
+						To("/status/progress"),
+					blazar.Item().
+						Label("Snackbar").
+						To("/status/snackbar"),
+					blazar.Item().
+						Label("StatusBar").
+						To("/status/statusbar"),
 				),
 		).
 		Body(c.LayoutView())

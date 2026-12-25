@@ -29,139 +29,257 @@ func Routes() []router.Route {
 					},
 				},
 				{
-					Path: "/app-bar",
-					Component: func() app.Composer {
-						return &AppBarPage{}
+					Path: "/layout",
+					Meta: map[string]string{
+						blazar.RouteMetaTitle: "Layout",
+						blazar.RouteMetaIcon:  tabler.IconOutlineLayout,
 					},
-				},
-				{
-					Path: "/breadcrumbs",
 					Component: func() app.Composer {
-						return &BreadcrumbsPage{}
+						return &AutoIndexPage{}
 					},
-				},
-				{
-					Path: "/button",
-					Component: func() app.Composer {
-						return &ButtonPage{}
-					},
-				},
-				{
-					Path: "/card",
-					Component: func() app.Composer {
-						return &CardPage{}
-					},
-				},
-				{
-					Path: "/collapse",
-					Component: func() app.Composer {
-						return &CollapsePage{}
-					},
-				},
-				{
-					Path: "/copy",
-					Component: func() app.Composer {
-						return &CopyPage{}
+					Children: []router.Route{
+						{
+							Path: "/app-bar",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "App Bar",
+							},
+							Component: func() app.Composer {
+								return &AppBarPage{}
+							},
+						},
+						{
+							Path: "/breadcrumbs",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Breadcrumbs",
+							},
+							Component: func() app.Composer {
+								return &BreadcrumbsPage{}
+							},
+						},
+						{
+							Path: "/layout",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Layout",
+							},
+							Layout: func() router.Layout {
+								return &SubLayout{}
+							},
+							Children: []router.Route{
+								{
+									Path: "/",
+									Meta: map[string]string{
+										blazar.RouteMetaTitle: "Sub Layout",
+									},
+									Component: func() app.Composer {
+										return &SubLayoutIndexPage{}
+									},
+								},
+								{
+									Path: "/tab1",
+									Meta: map[string]string{
+										blazar.RouteMetaTitle: "Tab 1",
+										blazar.RouteMetaIcon:  tabler.IconFilledCircleNumber1,
+									},
+									Component: func() app.Composer {
+										return &SubLayoutTab1Page{}
+									},
+								},
+								{
+									Path: "/tab2",
+									Meta: map[string]string{
+										blazar.RouteMetaTitle: "Tab 2",
+										blazar.RouteMetaIcon:  tabler.IconFilledCircleNumber2,
+									},
+									Component: func() app.Composer {
+										return &SubLayoutTab2Page{}
+									},
+								},
+							},
+						},
+						{
+							Path: "/tabs",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Tabs",
+							},
+							Component: func() app.Composer {
+								return &TabsPage{}
+							},
+						},
 					},
 				},
 				{
 					Path: "/form",
-					Component: func() app.Composer {
-						return &FormPage{}
+					Meta: map[string]string{
+						blazar.RouteMetaTitle: "Form",
+						blazar.RouteMetaIcon:  tabler.IconOutlineForms,
 					},
-				},
-				{
-					Path: "/icon",
 					Component: func() app.Composer {
-						return &IconPage{}
-					},
-				},
-				{
-					Path: "/icon-pack",
-					Component: func() app.Composer {
-						return &IconPackPage{}
-					},
-				},
-				{
-					Path: "/input",
-					Component: func() app.Composer {
-						return &InputPage{}
-					},
-				},
-				{
-					Path: "/layout",
-					Layout: func() router.Layout {
-						return &SubLayout{}
+						return &AutoIndexPage{}
 					},
 					Children: []router.Route{
 						{
-							Path: "/",
+							Path: "/button",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Button",
+							},
 							Component: func() app.Composer {
-								return &LayoutIndexPage{}
+								return &ButtonPage{}
 							},
 						},
 						{
-							Path: "/tab1",
+							Path: "/form",
 							Meta: map[string]string{
-								blazar.RouteMetaTitle: "Tab 1",
-								blazar.RouteMetaIcon:  tabler.IconFilledCircleNumber1,
+								blazar.RouteMetaTitle: "Form",
 							},
 							Component: func() app.Composer {
-								return &LayoutTab1Page{}
+								return &FormPage{}
 							},
 						},
 						{
-							Path: "/tab2",
+							Path: "/input",
 							Meta: map[string]string{
-								blazar.RouteMetaTitle: "Tab 2",
-								blazar.RouteMetaIcon:  tabler.IconFilledCircleNumber2,
+								blazar.RouteMetaTitle: "Input",
 							},
 							Component: func() app.Composer {
-								return &LayoutTab2Page{}
+								return &InputPage{}
+							},
+						},
+						{
+							Path: "/select",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Select",
+							},
+							Component: func() app.Composer {
+								return &SelectPage{}
 							},
 						},
 					},
 				},
 				{
-					Path: "/media",
+					Path: "/content",
+					Meta: map[string]string{
+						blazar.RouteMetaTitle: "Content",
+						blazar.RouteMetaIcon:  tabler.IconOutlineBlocks,
+					},
 					Component: func() app.Composer {
-						return &MediaPage{}
+						return &AutoIndexPage{}
+					},
+					Children: []router.Route{
+						{
+							Path: "/card",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Card",
+							},
+							Component: func() app.Composer {
+								return &CardPage{}
+							},
+						},
+						{
+							Path: "/collapse",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Collapse",
+							},
+							Component: func() app.Composer {
+								return &CollapsePage{}
+							},
+						},
+						{
+							Path: "/copy",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Copy",
+							},
+							Component: func() app.Composer {
+								return &CopyPage{}
+							},
+						},
+						{
+							Path: "/icon",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Icon",
+							},
+							Component: func() app.Composer {
+								return &IconPage{}
+							},
+						},
+						{
+							Path: "/icon-pack",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Icon Pack",
+							},
+							Component: func() app.Composer {
+								return &IconPackPage{}
+							},
+						},
 					},
 				},
 				{
-					Path: "/progress",
+					Path: "/data",
+					Meta: map[string]string{
+						blazar.RouteMetaTitle: "Data",
+						blazar.RouteMetaIcon:  tabler.IconOutlineDatabase,
+					},
 					Component: func() app.Composer {
-						return &ProgressPage{}
+						return &AutoIndexPage{}
+					},
+					Children: []router.Route{
+						{
+							Path: "/table",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Table",
+							},
+							Component: func() app.Composer {
+								return &TablePage{}
+							},
+						},
 					},
 				},
 				{
-					Path: "/select",
-					Component: func() app.Composer {
-						return &SelectPage{}
+					Path: "/status",
+					Meta: map[string]string{
+						blazar.RouteMetaTitle: "Status",
+						blazar.RouteMetaIcon:  tabler.IconOutlineProgress,
 					},
-				},
-				{
-					Path: "/snackbar",
 					Component: func() app.Composer {
-						return &SnackbarPage{}
+						return &AutoIndexPage{}
 					},
-				},
-				{
-					Path: "/statusbar",
-					Component: func() app.Composer {
-						return &StatusBarPage{}
-					},
-				},
-				{
-					Path: "/tabs",
-					Component: func() app.Composer {
-						return &TabsPage{}
-					},
-				},
-				{
-					Path: "/table",
-					Component: func() app.Composer {
-						return &TablePage{}
+					Children: []router.Route{
+						{
+							Path: "/media",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Media",
+							},
+							Component: func() app.Composer {
+								return &MediaPage{}
+							},
+						},
+						{
+							Path: "/progress",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Progress",
+							},
+							Component: func() app.Composer {
+								return &ProgressPage{}
+							},
+						},
+
+						{
+							Path: "/snackbar",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Snackbar",
+							},
+							Component: func() app.Composer {
+								return &SnackbarPage{}
+							},
+						},
+						{
+							Path: "/statusbar",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Statusbar",
+							},
+							Component: func() app.Composer {
+								return &StatusBarPage{}
+							},
+						},
 					},
 				},
 			},

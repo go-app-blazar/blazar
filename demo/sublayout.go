@@ -23,12 +23,12 @@ func (c *SubLayout) Render() app.UI {
 					blazar.TabItem{
 						Label: "Tab 1",
 						Icon:  tabler.IconFilledCircleNumber1,
-						To:    "/layout/tab1",
+						To:    "/layout/layout/tab1",
 					},
 					blazar.TabItem{
 						Label: "Tab 2",
 						Icon:  tabler.IconFilledCircleNumber2,
-						To:    "/layout/tab2",
+						To:    "/layout/layout/tab2",
 					},
 				),
 			c.LayoutView(),
