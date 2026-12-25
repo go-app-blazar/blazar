@@ -11,7 +11,6 @@ type Layout struct {
 	app.Compo
 	router.LayoutComponent
 
-	crumbs     []blazar.BreadcrumbItem
 	fullscreen bool
 }
 
@@ -91,6 +90,9 @@ func (c *Layout) Render() app.UI {
 					blazar.Item().
 						Label("Icon Pack").
 						To("/content/icon-pack"),
+					blazar.Item().
+						Label("Item").
+						To("/content/item"),
 
 					app.B().Text("Data"),
 					blazar.Item().

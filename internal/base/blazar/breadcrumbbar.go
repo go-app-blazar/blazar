@@ -38,6 +38,9 @@ func (c *blazarBreadcrumbBar) OnNav(ctx app.Context) {
 	if c.IAutocrumbs {
 		c.autocrumbs = Autocrumbs(ctx)
 	}
+	if debugBreadcrumbBar {
+		slog.DebugContext(ctx.Context, "BreadcrumbBar: OnNav.", "IAutocrumbs", c.IAutocrumbs, "IBreadcrumbs", len(c.IBreadcrumbs), "autocrumbs", len(c.autocrumbs))
+	}
 }
 
 // Autocrumbs sets whether or not the breadcrumb bar should automatically generate breadcrumbs based on the current route.
@@ -62,7 +65,7 @@ func (c *blazarBreadcrumbBar) NoFinalLink(value bool) *blazarBreadcrumbBar {
 
 func (c *blazarBreadcrumbBar) Render() app.UI {
 	if debugBreadcrumbBar {
-		slog.DebugContext(context.TODO(), "BreadcrumbBar: Render")
+		slog.DebugContext(context.TODO(), "BreadcrumbBar: Render.", "IAutocrumbs", c.IAutocrumbs, "IBreadcrumbs", len(c.IBreadcrumbs), "autocrumbs", len(c.autocrumbs))
 	}
 
 	var breadcrumbs []BreadcrumbItem

@@ -210,6 +210,15 @@ func Routes() []router.Route {
 								return &IconPackPage{}
 							},
 						},
+						{
+							Path: "/item",
+							Meta: map[string]string{
+								blazar.RouteMetaTitle: "Item",
+							},
+							Component: func() app.Composer {
+								return &ItemPage{}
+							},
+						},
 					},
 				},
 				{
