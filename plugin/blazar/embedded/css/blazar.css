@@ -643,6 +643,9 @@ a.blazar-item {
 	}
 
 	.blazar-main-layout__header {
+		width: 100%;
+		overflow-x: auto;
+
 		@media print {
 			display: none !important;
 		}
