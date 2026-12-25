@@ -5,14 +5,14 @@ import (
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
-type LayoutTab2Page struct {
+type SubLayoutIndexPage struct {
 	app.Compo
 }
 
-func (c *LayoutTab2Page) Render() app.UI {
+func (c *SubLayoutIndexPage) Render() app.UI {
 	return blazar.Page().
 		Body(
 			app.Div().
-				Text("This is the content for Tab 2."),
+				Text("This is the index page for the Layout demo."),
 		)
 }
