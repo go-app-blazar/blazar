@@ -13,9 +13,15 @@ type blazarBreadcrumbBar struct {
 	mix.MixHTML
 	mix.MixObserver
 
+	IAutocrumbs  bool
 	IBreadcrumbs []BreadcrumbItem
 	INoFinalLink bool
+
+	autocrumbs []BreadcrumbItem
 }
+
+var _ app.Composer = (*blazarBreadcrumbBar)(nil)
+var _ app.Navigator = (*blazarBreadcrumbBar)(nil)
 
 func BreadcrumbBar() *blazarBreadcrumbBar {
 	return &blazarBreadcrumbBar{}
@@ -26,6 +32,18 @@ type BreadcrumbItem struct {
 	Icon  string // This is the icon for the breadcrumb.  If empty, no icon will be displayed.
 	Label string // This is the label for the breadcrumb.  If empty, no label will be displayed.
 	To    string // This is the link for the breadcrumb.  If empty, no link will be available.
+}
+
+func (c *blazarBreadcrumbBar) OnNav(ctx app.Context) {
+	if c.IAutocrumbs {
+		c.autocrumbs = Autocrumbs(ctx)
+	}
+}
+
+// Autocrumbs sets whether or not the breadcrumb bar should automatically generate breadcrumbs based on the current route.
+func (c *blazarBreadcrumbBar) Autocrumbs(value bool) *blazarBreadcrumbBar {
+	c.IAutocrumbs = value
+	return c
 }
 
 // Breadcrumbs sets the breadcrumbs for the bar.
@@ -47,17 +65,24 @@ func (c *blazarBreadcrumbBar) Render() app.UI {
 		slog.DebugContext(context.TODO(), "BreadcrumbBar: Render")
 	}
 
-	var breadcrumbs []app.UI
-	for i, breadcrumb := range c.IBreadcrumbs {
+	var breadcrumbs []BreadcrumbItem
+	if c.IAutocrumbs {
+		breadcrumbs = append(breadcrumbs, c.autocrumbs...)
+	} else {
+		breadcrumbs = append(breadcrumbs, c.IBreadcrumbs...)
+	}
+
+	var body []app.UI
+	for i, breadcrumb := range breadcrumbs {
 		if i > 0 {
-			breadcrumbs = append(breadcrumbs,
+			body = append(body,
 				app.Span().
 					Class("blazar-breadcrumbbar__separator").
 					Text("›"),
 			)
 		}
 
-		lastBreadcrumb := i == len(c.IBreadcrumbs)-1
+		lastBreadcrumb := i == len(breadcrumbs)-1
 
 		element := Breadcrumb().
 			Icon(breadcrumb.Icon).
@@ -65,7 +90,7 @@ func (c *blazarBreadcrumbBar) Render() app.UI {
 		if !lastBreadcrumb || !c.INoFinalLink {
 			element = element.To(breadcrumb.To)
 		}
-		breadcrumbs = append(breadcrumbs, element)
+		body = append(body, element)
 	}
 
 	var finalElement app.UI
@@ -75,7 +100,7 @@ func (c *blazarBreadcrumbBar) Render() app.UI {
 			app.Div().
 				Class("blazar-breadcrumbbar__breadcrumbs").
 				Body(
-					breadcrumbs...,
+					body...,
 				),
 		)
 
