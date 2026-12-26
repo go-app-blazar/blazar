@@ -67,7 +67,7 @@ func (g *AutocrumbsGenerator) Items(ctx app.Context) []BreadcrumbItem {
 		if debugAutocrumbs {
 			slog.DebugContext(ctx.Context, "Autocrumbs: Working on path.", "pathCount", pathCount, "currentPath", currentPath)
 		}
-		route := router.GetRoute(ctx, currentPath)
+		route := router.GetRoute(currentPath)
 		if route != nil {
 			if debugAutocrumbs {
 				slog.DebugContext(ctx.Context, "Autocrumbs: Current path has a route.", "pathCount", pathCount, "currentPath", currentPath, "route", route)
