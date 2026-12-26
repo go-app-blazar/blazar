@@ -2,6 +2,7 @@ package blazar
 
 import (
 	"cmp"
+	"fmt"
 	"log/slog"
 	"path"
 	"slices"
@@ -13,10 +14,13 @@ import (
 
 // AutomenuGenerator is a breadcrumb item generator for the main menu.
 type AutomenuGenerator struct {
-	IAutoRoot bool
-	IDepth    int
-	IFlat     bool
-	IRootPath string
+	IAutoRoot       bool
+	IBeginningItems []MenuItem
+	IDepth          int
+	IEndingItems    []MenuItem
+	IFlat           bool
+	IIncludeRoot    bool
+	IRootPath       string
 }
 
 // Autocrumbs returns a breadcrumb item generator for the main menu.
@@ -24,27 +28,59 @@ func Automenu() *AutomenuGenerator {
 	return &AutomenuGenerator{}
 }
 
+// AutoRoot sets whether to automatically determine the root path based on the active route.
+//
+// If true, this will override whatever value is set for RootPath.
 func (g *AutomenuGenerator) AutoRoot(autoRoot bool) *AutomenuGenerator {
 	g.IAutoRoot = autoRoot
 	return g
 }
 
+// BeginningItems sets the items to add to the beginning of the menu.
+func (g *AutomenuGenerator) BeginningItems(items ...MenuItem) *AutomenuGenerator {
+	g.IBeginningItems = items
+	return g
+}
+
+// Depth sets the maximum depth of the menu.
+//
+// Set this to 0 to not limit by depth.
 func (g *AutomenuGenerator) Depth(depth int) *AutomenuGenerator {
 	g.IDepth = depth
 	return g
 }
 
+// EndingItems sets the items to add to the end of the menu.
+func (g *AutomenuGenerator) EndingItems(items ...MenuItem) *AutomenuGenerator {
+	g.IEndingItems = items
+	return g
+}
+
+// Flat sets whether to flatten the menu.
 func (g *AutomenuGenerator) Flat(flat bool) *AutomenuGenerator {
 	g.IFlat = flat
 	return g
 }
 
+// IncludeRoot sets whether to include the root path in the menu.
+func (g *AutomenuGenerator) IncludeRoot(includeRoot bool) *AutomenuGenerator {
+	g.IIncludeRoot = includeRoot
+	return g
+}
+
+// RootPath sets the root path of the menu.
+//
+// If AutoRoot is true, then this value will be ignored.
 func (g *AutomenuGenerator) RootPath(rootPath string) *AutomenuGenerator {
 	g.IRootPath = rootPath
 	return g
 }
 
 func (g *AutomenuGenerator) Items(ctx app.Context) []MenuItem {
+	if debugAutomenu {
+		slog.DebugContext(ctx.Context, "AutomenuGenerator: Items.", "generator", fmt.Sprintf("%+v", *g))
+	}
+
 	var items []MenuItem
 
 	var rootPath string
@@ -57,9 +93,22 @@ func (g *AutomenuGenerator) Items(ctx app.Context) []MenuItem {
 	if rootPath == "/" {
 		rootPath = ""
 	}
-	routes := router.GetAllRoutes()
+	routes := router.GetRouteChildren(rootPath)
 
 	var matchingRoutes []router.ActiveRoute
+	if g.IIncludeRoot {
+		rootRoute := router.GetRoute(rootPath)
+		if rootRoute == nil {
+			if debugAutomenu {
+				slog.DebugContext(ctx.Context, "AutomenuGenerator: Items: Root route not found.", "rootPath", rootPath)
+			}
+		} else {
+			if debugAutomenu {
+				slog.DebugContext(ctx.Context, "AutomenuGenerator: Items: Root route found.", "rootRoute", rootRoute.Path)
+			}
+			matchingRoutes = append(matchingRoutes, *rootRoute)
+		}
+	}
 	for _, route := range routes {
 		if route.Path == rootPath+"/" {
 			continue
@@ -192,5 +241,10 @@ func (g *AutomenuGenerator) Items(ctx app.Context) []MenuItem {
 		})
 	}
 
-	return items
+	var finalItems []MenuItem
+	finalItems = append(finalItems, g.IBeginningItems...)
+	finalItems = append(finalItems, items...)
+	finalItems = append(finalItems, g.IEndingItems...)
+
+	return finalItems
 }

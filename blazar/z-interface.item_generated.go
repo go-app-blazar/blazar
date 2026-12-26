@@ -107,6 +107,8 @@ type BlazarItem interface {
 
 	Label(name string) BlazarItem
 
+	OnMount(ctx app.Context)
+
 	OnNav(ctx app.Context)
 
 	Render() app.UI
