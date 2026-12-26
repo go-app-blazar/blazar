@@ -21,6 +21,7 @@ type blazarItem struct {
 	IIcon   string
 	ILabel  string
 	ITo     string
+	IValue  string
 
 	routeActive bool
 }
@@ -59,9 +60,13 @@ func (c *blazarItem) To(to string) *blazarItem {
 	return c
 }
 
+func (c *blazarItem) Value(value string) *blazarItem {
+	c.IValue = value
+	return c
+}
+
 func (c *blazarItem) Render() app.UI {
-	var finalItem app.UI
-	finalItem = app.A().
+	element := app.A().
 		Class("blazar-item").
 		Class(func() string {
 			if c.IActive || c.routeActive {
@@ -82,7 +87,11 @@ func (c *blazarItem) Render() app.UI {
 				Class("blazar-item__name").
 				Text(c.ILabel),
 		)
+	if c.IValue != "" {
+		element = element.DataSet("value", c.IValue)
+	}
 
+	var finalItem app.UI = element
 	finalItem = c.MixHTML.Wrap(finalItem)
 	finalItem = c.MixEvents.Wrap(finalItem)
 

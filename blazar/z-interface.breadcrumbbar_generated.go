@@ -15,8 +15,10 @@ type BlazarBreadcrumbBar interface {
 	// This is for compatibility with go-app HTML components.
 	Attr(name string, value any) BlazarBreadcrumbBar
 
-	// Autocrumbs sets whether or not the breadcrumb bar should automatically generate breadcrumbs based on the current route.
-	Autocrumbs(value bool) BlazarBreadcrumbBar
+	// Auto sets the generator to auto-generate the breadcrumbs.
+	//
+	// Set this to nil to disable auto-generation.
+	Auto(generator BreadcrumbGenerator) BlazarBreadcrumbBar
 
 	// Breadcrumbs sets the breadcrumbs for the bar.
 	Breadcrumbs(breadcrumbs ...BreadcrumbItem) BlazarBreadcrumbBar
@@ -74,6 +76,8 @@ type BlazarBreadcrumbBar interface {
 	//
 	// This is for compatibility with go-app HTML components.
 	Title(title string) BlazarBreadcrumbBar
+
+	OnMount(ctx app.Context)
 
 	OnNav(ctx app.Context)
 

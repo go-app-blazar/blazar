@@ -112,4 +112,6 @@ type BlazarItem interface {
 	Render() app.UI
 
 	To(to string) BlazarItem
+
+	Value(value string) BlazarItem
 }

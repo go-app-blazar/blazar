@@ -8,12 +8,16 @@ import (
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
+type BreadcrumbGenerator interface {
+	Items(ctx app.Context) []BreadcrumbItem
+}
+
 type blazarBreadcrumbBar struct {
 	app.Compo
 	mix.MixHTML
 	mix.MixObserver
 
-	IAutocrumbs  bool
+	IAuto        BreadcrumbGenerator
 	IBreadcrumbs []BreadcrumbItem
 	INoFinalLink bool
 
@@ -21,6 +25,7 @@ type blazarBreadcrumbBar struct {
 }
 
 var _ app.Composer = (*blazarBreadcrumbBar)(nil)
+var _ app.Mounter = (*blazarBreadcrumbBar)(nil)
 var _ app.Navigator = (*blazarBreadcrumbBar)(nil)
 
 func BreadcrumbBar() *blazarBreadcrumbBar {
@@ -34,18 +39,29 @@ type BreadcrumbItem struct {
 	To    string // This is the link for the breadcrumb.  If empty, no link will be available.
 }
 
-func (c *blazarBreadcrumbBar) OnNav(ctx app.Context) {
-	if c.IAutocrumbs {
-		c.autocrumbs = Autocrumbs(ctx)
+func (c *blazarBreadcrumbBar) OnMount(ctx app.Context) {
+	if c.IAuto != nil {
+		c.autocrumbs = c.IAuto.Items(ctx)
 	}
 	if debugBreadcrumbBar {
-		slog.DebugContext(ctx.Context, "BreadcrumbBar: OnNav.", "IAutocrumbs", c.IAutocrumbs, "IBreadcrumbs", len(c.IBreadcrumbs), "autocrumbs", len(c.autocrumbs))
+		slog.DebugContext(ctx.Context, "BreadcrumbBar: OnMount.", "IAuto", c.IAuto, "IBreadcrumbs", len(c.IBreadcrumbs), "autocrumbs", len(c.autocrumbs))
 	}
 }
 
-// Autocrumbs sets whether or not the breadcrumb bar should automatically generate breadcrumbs based on the current route.
-func (c *blazarBreadcrumbBar) Autocrumbs(value bool) *blazarBreadcrumbBar {
-	c.IAutocrumbs = value
+func (c *blazarBreadcrumbBar) OnNav(ctx app.Context) {
+	if c.IAuto != nil {
+		c.autocrumbs = c.IAuto.Items(ctx)
+	}
+	if debugBreadcrumbBar {
+		slog.DebugContext(ctx.Context, "BreadcrumbBar: OnNav.", "IAuto", c.IAuto, "IBreadcrumbs", len(c.IBreadcrumbs), "autocrumbs", len(c.autocrumbs))
+	}
+}
+
+// Auto sets the generator to auto-generate the breadcrumbs.
+//
+// Set this to nil to disable auto-generation.
+func (c *blazarBreadcrumbBar) Auto(generator BreadcrumbGenerator) *blazarBreadcrumbBar {
+	c.IAuto = generator
 	return c
 }
 
@@ -65,11 +81,11 @@ func (c *blazarBreadcrumbBar) NoFinalLink(value bool) *blazarBreadcrumbBar {
 
 func (c *blazarBreadcrumbBar) Render() app.UI {
 	if debugBreadcrumbBar {
-		slog.DebugContext(context.TODO(), "BreadcrumbBar: Render.", "IAutocrumbs", c.IAutocrumbs, "IBreadcrumbs", len(c.IBreadcrumbs), "autocrumbs", len(c.autocrumbs))
+		slog.DebugContext(context.TODO(), "BreadcrumbBar: Render.", "IAuto", c.IAuto, "IBreadcrumbs", len(c.IBreadcrumbs), "autocrumbs", len(c.autocrumbs))
 	}
 
 	var breadcrumbs []BreadcrumbItem
-	if c.IAutocrumbs {
+	if c.IAuto != nil {
 		breadcrumbs = append(breadcrumbs, c.autocrumbs...)
 	} else {
 		breadcrumbs = append(breadcrumbs, c.IBreadcrumbs...)
