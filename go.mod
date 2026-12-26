@@ -13,7 +13,7 @@ require (
 	github.com/joho/godotenv v1.5.1
 	github.com/lmittmann/tint v1.2.1
 	github.com/mattn/go-isatty v0.0.24
-	github.com/maxence-charriere/go-app/v11 v11.1.5
+	github.com/maxence-charriere/go-app/v11 v11.2.1
 	github.com/stretchr/testify v1.12.1
 	golang.org/x/text v0.43.0
 )
