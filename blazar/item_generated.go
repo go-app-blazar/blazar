@@ -35,7 +35,7 @@ var _ app.Navigator = (*blazarItem)(nil)
 func (c *blazarItem) OnNav(ctx app.Context) {
 	if c.ITo != "" {
 		activeRoute := router.GetActiveRoute(ctx)
-		matchingRoute := router.GetRoute(ctx, c.ITo)
+		matchingRoute := router.GetRoute(c.ITo)
 		if matchingRoute != nil {
 			slog.DebugContext(ctx, "Item: OnNav.", "ITo", c.ITo, "matchingRoute", matchingRoute.Path, "activeRoute", activeRoute.Path)
 			c.routeActive = (activeRoute.Path == matchingRoute.Path)
