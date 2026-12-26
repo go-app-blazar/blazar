@@ -81,8 +81,6 @@ func (g *AutomenuGenerator) Items(ctx app.Context) []MenuItem {
 		slog.DebugContext(ctx.Context, "AutomenuGenerator: Items.", "generator", fmt.Sprintf("%+v", *g))
 	}
 
-	var items []MenuItem
-
 	var rootPath string
 	if g.IAutoRoot {
 		activeRoute := router.GetActiveRoute(ctx)
@@ -94,6 +92,9 @@ func (g *AutomenuGenerator) Items(ctx app.Context) []MenuItem {
 		rootPath = ""
 	}
 	routes := router.GetRouteChildren(rootPath)
+	if debugAutomenu {
+		slog.DebugContext(ctx.Context, "AutomenuGenerator: Items: Route children.", "rootPath", rootPath, "routes", len(routes))
+	}
 
 	var matchingRoutes []router.ActiveRoute
 	if g.IIncludeRoot {
@@ -127,6 +128,7 @@ func (g *AutomenuGenerator) Items(ctx app.Context) []MenuItem {
 		}
 	}
 
+	var items []MenuItem
 	if g.IFlat {
 		for _, route := range matchingRoutes {
 			icon := route.Meta[RouteMetaIcon]
