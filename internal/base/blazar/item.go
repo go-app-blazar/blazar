@@ -27,7 +27,19 @@ type blazarItem struct {
 }
 
 var _ app.Composer = (*blazarItem)(nil)
+var _ app.Mounter = (*blazarItem)(nil)
 var _ app.Navigator = (*blazarItem)(nil)
+
+func (c *blazarItem) OnMount(ctx app.Context) {
+	if c.ITo != "" {
+		activeRoute := router.GetActiveRoute(ctx)
+		matchingRoute := router.GetRoute(c.ITo)
+		if matchingRoute != nil {
+			slog.DebugContext(ctx, "Item: OnMount.", "ITo", c.ITo, "matchingRoute", matchingRoute.Path, "activeRoute", activeRoute.Path)
+			c.routeActive = (activeRoute.Path == matchingRoute.Path)
+		}
+	}
+}
 
 func (c *blazarItem) OnNav(ctx app.Context) {
 	if c.ITo != "" {

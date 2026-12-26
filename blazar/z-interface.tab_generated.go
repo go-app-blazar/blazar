@@ -107,6 +107,8 @@ type BlazarTab interface {
 
 	Label(name string) BlazarTab
 
+	OnMount(ctx app.Context)
+
 	OnNav(ctx app.Context)
 
 	Render() app.UI

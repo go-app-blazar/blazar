@@ -30,7 +30,19 @@ type blazarTab struct {
 }
 
 var _ app.Composer = (*blazarTab)(nil)
+var _ app.Mounter = (*blazarTab)(nil)
 var _ app.Navigator = (*blazarTab)(nil)
+
+func (c *blazarTab) OnMount(ctx app.Context) {
+	if c.ITo != "" {
+		activeRoute := router.GetActiveRoute(ctx)
+		matchingRoute := router.GetRoute(c.ITo)
+		if matchingRoute != nil {
+			slog.DebugContext(ctx, "Tab: OnMount.", "ITo", c.ITo, "matchingRoute", matchingRoute.Path, "activeRoute", activeRoute.Path, "match", activeRoute.Path == matchingRoute.Path)
+			c.routeActive = (activeRoute.Path == matchingRoute.Path)
+		}
+	}
+}
 
 func (c *blazarTab) OnNav(ctx app.Context) {
 	if c.ITo != "" {
